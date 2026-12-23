@@ -8,11 +8,13 @@ import 'package:firebase_core/firebase_core.dart';
 ///
 ///   Firebase console -> Project settings -> Your apps -> Add app -> Web
 ///
-/// then paste the three empty values below. Nothing else in the dashboard
-/// changes when you do.
-const String kWebApiKey = '';
-const String kWebAppId = '';
-const String kWebAuthDomain = '';
+/// The values below come from the Web app "cic_hub dashboard" registered on
+/// 24 Dec 2026. A Firebase web API key is not a secret - it identifies the
+/// project and is protected by the Authorized domains list in Authentication ->
+/// Settings. Add your hosting domain there before you deploy.
+const String kWebApiKey = 'AIzaSyDF4XVVmodRbCf2MdFkVu11IBpFbKy3oV4';
+const String kWebAppId = '1:98383695536:web:391677fa491e15bcd9b575';
+const String kWebAuthDomain = 'new-portal-666a3.firebaseapp.com';
 
 /// These come from the same Firebase project the mobile app uses.
 const String kWebProjectId = 'new-portal-666a3';
