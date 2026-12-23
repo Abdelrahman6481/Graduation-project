@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../services/student_directory.dart';
 
 class SupportTicketForm extends StatefulWidget {
   final Map<String, dynamic>? userData;
@@ -298,6 +299,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
       // Create the ticket in Firestore
       final ticketRef = await FirebaseFirestore.instance.collection('supportTickets').add({
         'userId': widget.userData!['id'].toString(),
+        'studentUid': StudentDirectory.currentUid,
         'userName': widget.userData!['name'] ?? 'Unknown User',
         'title': _titleController.text.trim(),
         'description': _descriptionController.text.trim(),

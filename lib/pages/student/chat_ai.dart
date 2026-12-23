@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../services/student_directory.dart';
 import 'package:flutter/foundation.dart';
 
 class ChatAI extends StatefulWidget {
@@ -29,7 +30,10 @@ class _ChatAIState extends State<ChatAI> {
       final QuerySnapshot snapshot =
           await FirebaseFirestore.instance
               .collection('chatHistory')
-              .where('studentId', isEqualTo: widget.studentId)
+              .where(
+                'studentUid',
+                isEqualTo: StudentDirectory.currentUid ?? '',
+              )
               .orderBy('timestamp', descending: true)
               .limit(50)
               .get();
@@ -85,6 +89,7 @@ class _ChatAIState extends State<ChatAI> {
       if (widget.studentId != null) {
         await FirebaseFirestore.instance.collection('chatHistory').add({
           'studentId': widget.studentId,
+          'studentUid': StudentDirectory.currentUid,
           'text': message,
           'isUser': true,
           'timestamp': Timestamp.now(),
@@ -92,6 +97,7 @@ class _ChatAIState extends State<ChatAI> {
 
         await FirebaseFirestore.instance.collection('chatHistory').add({
           'studentId': widget.studentId,
+          'studentUid': StudentDirectory.currentUid,
           'text': aiResponse,
           'isUser': false,
           'timestamp': Timestamp.now(),

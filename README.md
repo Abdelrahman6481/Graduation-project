@@ -61,6 +61,12 @@ This University Management System is a comprehensive Flutter application designe
 - **announcements**: System-wide and targeted announcements
 - **supportTickets**: Help requests and their resolution status
 - **payments**: Student payment records and financial transactions
+- **grades**: Grades entered by instructors, awaiting admin approval
+- **users**: One document per signed-in account - `{ role, profileId }`, the
+  bridge between Firebase Auth and the profile collections
+- **studentUids**: Numeric student id -> Auth uid, so staff screens can stamp
+  records with the owner's uid
+- **chatHistory**: AI chat messages, scoped to the student who wrote them
 
 ## Key Workflows
 
@@ -86,9 +92,15 @@ This University Management System is a comprehensive Flutter application designe
 ## Implementation Details
 
 ### Authentication System
-- Role-based access control (Student, Instructor, Admin)
-- Secure login with email/password
-- Session management with token-based authentication
+- **Firebase Authentication** (email + password). No password is ever stored in
+  Firestore.
+- After sign-in the app reads `users/{uid}` = `{ role, profileId }` and loads the
+  profile from `students/`, `instructors/` or `admins/`, so one account maps to
+  exactly one role.
+- Firestore security rules read the same `users/{uid}` document to decide what
+  the caller may read and write.
+- **App Check** (Play Integrity / DeviceCheck, debug provider in debug builds)
+  protects the Gemini calls made through Firebase AI Logic.
 
 ### Real-time Updates
 - Firestore listeners for immediate UI updates
@@ -102,30 +114,51 @@ This University Management System is a comprehensive Flutter application designe
 
 ```
 lib/
-├── main.dart                  # Application entry point
-├── models/                    # Data models
-│   ├── firestore_models.dart  # Firestore data models
-│   └── ...
-├── pages/                     # UI screens
-│   ├── admin_home.dart        # Admin dashboard
-│   ├── instructor_home.dart   # Instructor dashboard
-│   ├── student_home.dart      # Student dashboard
-│   └── ...
-├── services/                  # Business logic and API services
-│   ├── firestore_service.dart # Firebase interactions
-│   └── ...
-└── widgets/                   # Reusable UI components
-    └── ...
+├── main.dart                       # Entry point: Firebase + App Check
+├── models/
+│   └── firestore_models.dart       # Firestore data models
+├── pages/
+│   ├── auth/                       # Splash, login, instructor login
+│   ├── student/                    # Student dashboard and screens
+│   ├── instructor/                 # Instructor dashboard, grade entry
+│   ├── admin/                      # Admin dashboard, finance, approvals
+│   └── support/                    # Help desk, tickets, FAQ
+├── services/
+│   ├── auth_service.dart           # Firebase Auth sign-in, roles, reset mail
+│   ├── account_service.dart        # Creates Auth accounts from admin screens
+│   ├── student_directory.dart      # studentId -> uid, for staff-written docs
+│   ├── firestore_service.dart      # Firestore reads and writes
+│   └── chat_service.dart           # Gemini through Firebase AI Logic
+└── ...
+
+tool/                               # One-off Admin SDK scripts (not shipped)
+├── migrate_to_firebase_auth.js     # Auth migration + studentUid backfill
+└── create_admin.js                 # Create an admin account
+
+docs/                               # Phase notes and rollout orders
+
+dashboard/                          # Flutter web dashboard (separate app)
+├── lib/                            # auth gate, role routing, pages
+└── test/                           # unit tests
 ```
 
 ## Future Enhancements
 
+### Done recently
+- Firebase Authentication with role-based rules (no passwords in Firestore)
+- Least-privilege access to every student-owned record
+- Gemini through Firebase AI Logic with App Check (no API key in the app)
+- Course content: modules and materials, authored by instructors
+- Assignment lifecycle: create, submit, grade
+- Web dashboard for staff and students
+
 ### Planned Features
+- **File uploads**: the materials and submissions currently take a URL; Cloud
+  Storage rules are already in place for `courses/{courseId}/**`
 - **Advanced Analytics**: Dashboards for academic performance trends
 - **Mobile Notifications**: Push notifications for important updates
 - **Calendar Integration**: Sync academic events with device calendars
-- **Document Management**: Upload and manage academic documents
-- **Chat System**: Direct messaging between users
+- **Quizzes**: question banks and attempts
 - **Biometric Authentication**: Fingerprint and face recognition login
 
 ### Technical Improvements
@@ -137,50 +170,79 @@ lib/
 ## Installation and Setup
 
 ### Prerequisites
-- Flutter SDK (2.0 or higher)
-- Dart SDK (2.12 or higher)
-- Firebase project with Firestore enabled
-- Android Studio or VS Code with Flutter extensions
+- Flutter 3.47 or newer (Dart 3.12+)
+- A Firebase project with Firestore, Authentication, App Check and AI Logic
+  enabled
+- The Firebase CLI (`npm i -g firebase-tools`) for deploying rules and indexes
+- Node.js, only if you need the scripts in `tool/`
 
 ### Setup Steps
-1. Clone the repository
-2. Run `flutter pub get` to install dependencies
-3. Configure Firebase project settings
-4. Update `google-services.json` and `GoogleService-Info.plist` files
-5. Run `flutter run` to launch the application
+1. Clone the repository and run `flutter pub get`.
+2. Add the project's `google-services.json` (Android) and
+   `GoogleService-Info.plist` (iOS).
+3. In the Firebase console: Authentication -> enable Email/Password; AI Logic ->
+   Get started -> Gemini Developer API; App Check -> register the app and add
+   the debug token from one debug run.
+4. `flutter run` on a device or emulator.
 
-## Firebase Configuration
+No API keys live in the source. The AI chat goes through Firebase AI Logic, so
+there is no `GEMINI_API_KEY` to set and nothing to leak from the APK.
 
-### Firestore Rules
+### Deploying the backend
+```bash
+firebase deploy --only firestore:indexes   # composite indexes the app queries need
+firebase deploy --only firestore:rules     # only after the matching app build is live
 ```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    // Allow admin access to all documents
-    match /{document=**} {
-      allow read, write: if request.auth != null &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
-    }
 
-    // Student access rules
-    match /students/{studentId} {
-      allow read: if request.auth != null && request.auth.uid == studentId;
-    }
+## The web dashboard
 
-    // Course access rules
-    match /courses/{courseId} {
-      allow read: if request.auth != null;
-    }
+`dashboard/` is a second Flutter app (web only) over the same Firebase project
+and the same `users/{uid}` role model - no second login system, no separate data.
 
-    // Results access rules
-    match /studentResults/{resultId} {
-      allow read: if request.auth != null &&
-        (resultId.split('_')[0] == request.auth.uid ||
-         exists(/databases/$(database)/documents/instructors/$(request.auth.uid)));
-    }
-  }
-}
+```bash
+cd dashboard
+flutter pub get
+flutter run -d chrome
 ```
+
+What it does today: sign-in with the same accounts, role-based tabs, live
+overview counts, the student list (admin), the course catalogue, a per-course
+page with the course content and its assignments, **publishing a result**
+(admin - the same action as approving in the app), and **publishing an
+announcement** (staff - same document shape the app reads). Everything else is
+read-only on purpose.
+
+Before deploying it, add the hosting domain to Authentication -> Settings ->
+Authorized domains, otherwise sign-in fails with `auth/unauthorized-domain`.
+
+## Tests
+
+```bash
+flutter test              # app: course content model parsing
+cd dashboard && flutter test   # dashboard: role helpers
+```
+
+Small on purpose: they cover the pure logic that a wrong change would silently
+break. Anything that needs Firestore or Auth is checked by running the app.
+
+## Security
+
+- All data access requires Firebase Authentication; rules are in
+  [`firestore.rules`](firestore.rules) and are role-based (student / instructor /
+  admin) through the `users/{uid}` document.
+- Documents that belong to a student carry a `studentUid` field, and rules check
+  it directly, so one student cannot read another student's grades, payments,
+  attendance or support tickets.
+- No credentials in the repository: the Firebase Admin SDK key is git-ignored and
+  the AI calls run through Firebase AI Logic with App Check instead of a bundled
+  API key.
+- Migration and maintenance scripts live in `tool/` and run with the Admin SDK
+  from your own machine, never from the app.
+
+See [`docs/phase1-security.md`](docs/phase1-security.md),
+[`docs/phase2-least-privilege.md`](docs/phase2-least-privilege.md) and
+[`docs/firebase-ai-logic.md`](docs/firebase-ai-logic.md) for what changed and in
+which order to roll it out.
 
 ## Contact
 For support or inquiries, please contact the development team.

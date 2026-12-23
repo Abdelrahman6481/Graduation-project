@@ -4,7 +4,6 @@ class Admin {
   final int id;
   final String name;
   final String email;
-  final String password;
   final String phone;
   final String address;
   final DateTime lastLogin;
@@ -13,7 +12,6 @@ class Admin {
     required this.id,
     required this.name,
     required this.email,
-    required this.password,
     required this.phone,
     required this.address,
     required this.lastLogin,
@@ -24,7 +22,6 @@ class Admin {
       'id': id.toString(),
       'name': name,
       'email': email,
-      'password': password,
       'phone': phone,
       'address': address,
       'lastLogin': lastLogin,
@@ -36,7 +33,6 @@ class Admin {
       id: int.tryParse(map['id']?.toString() ?? '0') ?? 0,
       name: map['name'] ?? '',
       email: map['email'] ?? '',
-      password: map['password'] ?? '',
       phone: map['phone'] ?? '',
       address: map['address'] ?? '',
       lastLogin:
@@ -51,7 +47,6 @@ class Student {
   final int id;
   final String name;
   final String email;
-  final String password;
   final String phone;
   final String address;
   final int level;
@@ -67,7 +62,6 @@ class Student {
     required this.id,
     required this.name,
     required this.email,
-    required this.password,
     required this.phone,
     required this.address,
     required this.level,
@@ -85,7 +79,6 @@ class Student {
       'id': id.toString(),
       'name': name,
       'email': email,
-      'password': password,
       'phone': phone,
       'address': address,
       'level': level,
@@ -113,7 +106,6 @@ class Student {
       id: int.tryParse(map['id']?.toString() ?? '0') ?? 0,
       name: map['name'] ?? '',
       email: map['email'] ?? '',
-      password: map['password'] ?? '',
       phone: map['phone'] ?? '',
       address: map['address'] ?? '',
       level: map['level'] ?? 0,
@@ -134,7 +126,6 @@ class Student {
     int? id,
     String? name,
     String? email,
-    String? password,
     String? phone,
     String? address,
     int? level,
@@ -150,7 +141,6 @@ class Student {
       id: id ?? this.id,
       name: name ?? this.name,
       email: email ?? this.email,
-      password: password ?? this.password,
       phone: phone ?? this.phone,
       address: address ?? this.address,
       level: level ?? this.level,
@@ -423,7 +413,6 @@ class Instructor {
   final int id;
   final String name;
   final String email;
-  final String password;
   final String phone;
   final String address;
   final String academicDegree;
@@ -434,7 +423,6 @@ class Instructor {
     required this.id,
     required this.name,
     required this.email,
-    required this.password,
     required this.phone,
     required this.address,
     required this.academicDegree,
@@ -447,7 +435,6 @@ class Instructor {
       'id': id.toString(),
       'name': name,
       'email': email,
-      'password': password,
       'phone': phone,
       'address': address,
       'academicDegree': academicDegree,
@@ -466,7 +453,6 @@ class Instructor {
       id: int.tryParse(map['id']?.toString() ?? '0') ?? 0,
       name: map['name'] ?? '',
       email: map['email'] ?? '',
-      password: map['password'] ?? '',
       phone: map['phone'] ?? '',
       address: map['address'] ?? '',
       academicDegree: map['academicDegree'] ?? '',

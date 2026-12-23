@@ -1,0 +1,126 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
+import '../dashboard_user.dart';
+
+/// Admin only: the results instructors submitted and nobody has approved yet.
+/// Approving publishes the result to the student, exactly like the admin screen
+/// in the mobile app: `isPublished`, `publishedAt` and `updatedAt`.
+class ApprovalsPage extends StatelessWidget {
+  const ApprovalsPage({super.key, required this.user});
+
+  final DashboardUser user;
+
+  Future<void> _approve(BuildContext context, String resultId) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Publish this result?'),
+            content: const Text(
+              'The student will see this grade in the app immediately.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Publish'),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true) return;
+
+    await FirebaseFirestore.instance
+        .collection('studentResults')
+        .doc(resultId)
+        .update({
+          'isPublished': true,
+          'publishedAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+          'publishedBy': FirebaseAuth.instance.currentUser?.uid,
+        });
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Result published')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Results waiting for approval',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Publishing here is the same action as approving in the mobile app.',
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream:
+                  FirebaseFirestore.instance
+                      .collection('studentResults')
+                      .where('isPublished', isEqualTo: false)
+                      .snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text('Could not load results: ${snapshot.error}'),
+                  );
+                }
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final docs = snapshot.data!.docs;
+                if (docs.isEmpty) {
+                  return const Center(child: Text('Nothing waiting. '));
+                }
+
+                return ListView.separated(
+                  itemCount: docs.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final data = docs[index].data();
+                    return ListTile(
+                      leading: const Icon(Icons.fact_check_outlined),
+                      title: Text(
+                        '${data['courseCode'] ?? ''} — ${data['courseName'] ?? ''}',
+                      ),
+                      subtitle: Text(
+                        'student ${data['studentId'] ?? '-'} · instructor ${data['instructorName'] ?? '-'}',
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('${data['totalGrade'] ?? '-'}'),
+                          const SizedBox(width: 12),
+                          FilledButton(
+                            onPressed: () => _approve(context, docs[index].id),
+                            child: const Text('Publish'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

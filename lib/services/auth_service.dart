@@ -1,227 +1,183 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../models/firestore_models.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+/// Outcome of a sign-in attempt.
+class AuthResult {
+  final bool success;
+
+  /// 'admin' | 'instructor' | 'student'
+  final String? userType;
+
+  /// The profile document (admins / instructors / students) plus its id and uid.
+  final Map<String, dynamic>? userData;
+
+  final String? message;
+
+  const AuthResult({
+    required this.success,
+    this.userType,
+    this.userData,
+    this.message,
+  });
+}
+
+/// Sign-in backed by Firebase Authentication.
+///
+/// Passwords are never stored in Firestore. Firebase Auth checks them, and the
+/// app reads who the user is from `users/{uid}`:
+///
+///     { role: 'student' | 'instructor' | 'admin', profileId: '<doc id>' }
+///
+/// `profileId` points at the matching document in students/ instructors/
+/// admins/, so the rest of the app keeps using the ids it already uses.
+/// The same document is what firestore.rules reads to decide permissions.
 class AuthService {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
+    : _auth = auth ?? FirebaseAuth.instance,
+      _firestore = firestore ?? FirebaseFirestore.instance;
 
-  Future<Map<String, dynamic>> login(String email, String password) async {
+  final FirebaseAuth _auth;
+  final FirebaseFirestore _firestore;
+
+  User? get currentUser => _auth.currentUser;
+
+  Future<AuthResult> login(String email, String password) async {
+    final String normalizedEmail = email.trim();
     try {
-      if (kDebugMode) {
-        debugPrint('Attempting login with email: $email');
-        // Try admin login first
-        debugPrint('Checking admin collection...');
-      }
-      final adminSnapshot =
-          await _firestore
-              .collection('admins')
-              .where('email', isEqualTo: email)
-              .limit(1)
-              .get();
+      final UserCredential credential = await _auth.signInWithEmailAndPassword(
+        email: normalizedEmail,
+        password: password,
+      );
 
-      if (kDebugMode) {
-        debugPrint(
-          'Admin query result: ${adminSnapshot.docs.length} documents found',
+      final User user = credential.user!;
+      final DocumentSnapshot<Map<String, dynamic>> userDoc =
+          await _firestore.collection('users').doc(user.uid).get();
+
+      if (!userDoc.exists) {
+        await _auth.signOut();
+        return const AuthResult(
+          success: false,
+          message:
+              'This account is not set up in the app yet. Please contact the administration.',
         );
       }
-      if (adminSnapshot.docs.isNotEmpty) {
-        final adminDoc = adminSnapshot.docs.first;
-        final adminData = adminDoc.data();
-        if (kDebugMode) {
-          debugPrint('Admin document found: $adminData');
-        }
 
-        if (adminData['password'] == password) {
-          if (kDebugMode) {
-            debugPrint('Admin password matches');
-          }
-          // Admin.fromMap is not used, so we can remove it
-          await adminDoc.reference.update({
-            'lastLogin': FieldValue.serverTimestamp(),
-          });
-          return {'success': true, 'userType': 'admin', 'userData': adminData};
-        } else {
-          if (kDebugMode) {
-            debugPrint('Admin password does not match');
-          }
-        }
-      }
+      final Map<String, dynamic> userData = userDoc.data()!;
+      final String role = (userData['role'] ?? '').toString();
+      final String profileId = (userData['profileId'] ?? '').toString();
+      final String collection = _collectionForRole(role);
 
-      // Try student login
-      if (kDebugMode) {
-        debugPrint('Checking student collection...');
-      }
-      final studentSnapshot =
-          await _firestore
-              .collection('students')
-              .where('email', isEqualTo: email)
-              .limit(1)
-              .get();
-
-      if (kDebugMode) {
-        debugPrint(
-          'Student query result: ${studentSnapshot.docs.length} documents found',
+      if (collection.isEmpty || profileId.isEmpty) {
+        await _auth.signOut();
+        return const AuthResult(
+          success: false,
+          message:
+              'This account is missing its role. Please contact the administration.',
         );
       }
-      if (studentSnapshot.docs.isNotEmpty) {
-        final studentDoc = studentSnapshot.docs.first;
-        final studentData = studentDoc.data();
+
+      final DocumentSnapshot<Map<String, dynamic>> profileDoc =
+          await _firestore.collection(collection).doc(profileId).get();
+
+      if (!profileDoc.exists) {
+        await _auth.signOut();
+        return const AuthResult(
+          success: false,
+          message:
+              'Your profile could not be found. Please contact the administration.',
+        );
+      }
+
+      final Map<String, dynamic> profile = profileDoc.data()!;
+
+      if (role == 'student' && profile['isBanned'] == true) {
+        await _auth.signOut();
+        return const AuthResult(
+          success: false,
+          message: 'Your account has been banned. Please contact admin.',
+        );
+      }
+
+      try {
+        await profileDoc.reference.update({
+          'lastLogin': FieldValue.serverTimestamp(),
+        });
+      } catch (e) {
+        // lastLogin is cosmetic - never block a valid sign-in on it.
         if (kDebugMode) {
-          debugPrint('Student document found: $studentData');
-        }
-
-        if (studentData['password'] == password) {
-          if (kDebugMode) {
-            debugPrint('Student password matches');
-          }
-          // Student.fromMap is not used, so we can remove it
-          await studentDoc.reference.update({
-            'lastLogin': FieldValue.serverTimestamp(),
-          });
-          return {
-            'success': true,
-            'userType': 'student',
-            'userData': studentData,
-          };
-        } else {
-          if (kDebugMode) {
-            debugPrint('Student password does not match');
-          }
+          debugPrint('Could not update lastLogin: $e');
         }
       }
 
+      return AuthResult(
+        success: true,
+        userType: role,
+        userData: {...profile, 'id': profileId, 'uid': user.uid},
+      );
+    } on FirebaseAuthException catch (e) {
+      return AuthResult(success: false, message: _messageForCode(e.code));
+    } catch (e) {
       if (kDebugMode) {
-        debugPrint('Login failed - no matching user found');
+        debugPrint('Login error: $e');
       }
-      return {'success': false, 'message': 'Invalid email or password'};
-    } catch (e, stackTrace) {
-      if (kDebugMode) {
-        debugPrint('Error during login: $e');
-        debugPrint('Stack trace: $stackTrace');
-      }
-      return {
-        'success': false,
-        'message': 'An error occurred during login: ${e.toString()}',
-      };
+      return AuthResult(success: false, message: 'Login failed: $e');
     }
   }
 
-  // Check if email exists in either collection
-  Future<bool> emailExists(String email) async {
+  Future<void> signOut() async {
+    await _auth.signOut();
+  }
+
+  /// Sends the Firebase "reset your password" email.
+  Future<bool> sendPasswordReset(String email) async {
+    final String normalizedEmail = email.trim();
+    if (normalizedEmail.isEmpty) return false;
     try {
+      await _auth.sendPasswordResetEmail(email: normalizedEmail);
+      return true;
+    } on FirebaseAuthException catch (e) {
       if (kDebugMode) {
-        debugPrint('Checking if email exists: $email');
-      }
-
-      final adminSnapshot =
-          await _firestore
-              .collection('admins')
-              .where('email', isEqualTo: email)
-              .limit(1)
-              .get();
-
-      if (adminSnapshot.docs.isNotEmpty) {
-        if (kDebugMode) {
-          debugPrint('Email found in admin collection');
-        }
-        return true;
-      }
-
-      final studentSnapshot =
-          await _firestore
-              .collection('students')
-              .where('email', isEqualTo: email)
-              .limit(1)
-              .get();
-
-      if (studentSnapshot.docs.isNotEmpty) {
-        if (kDebugMode) {
-          debugPrint('Email found in student collection');
-        }
-        return true;
-      }
-
-      if (kDebugMode) {
-        debugPrint('Email not found in any collection');
+        debugPrint('Password reset failed: ${e.code}');
       }
       return false;
-    } catch (e, stackTrace) {
+    } catch (e) {
       if (kDebugMode) {
-        debugPrint('Error checking email existence: $e');
-        debugPrint('Stack trace: $stackTrace');
+        debugPrint('Password reset failed: $e');
       }
       return false;
     }
   }
 
-  // Get user by email
-  Future<Map<String, dynamic>?> getUserByEmail(String email) async {
-    try {
-      if (kDebugMode) {
-        debugPrint('Getting user by email: $email');
-      }
-
-      // Check admin collection
-      final adminSnapshot =
-          await _firestore
-              .collection('admins')
-              .where('email', isEqualTo: email)
-              .limit(1)
-              .get();
-
-      if (adminSnapshot.docs.isNotEmpty) {
-        if (kDebugMode) {
-          debugPrint('User found in admin collection');
-        }
-        return {'type': 'admin', 'data': adminSnapshot.docs.first.data()};
-      }
-
-      // Check student collection
-      final studentSnapshot =
-          await _firestore
-              .collection('students')
-              .where('email', isEqualTo: email)
-              .limit(1)
-              .get();
-
-      if (studentSnapshot.docs.isNotEmpty) {
-        if (kDebugMode) {
-          debugPrint('User found in student collection');
-        }
-        return {'type': 'student', 'data': studentSnapshot.docs.first.data()};
-      }
-
-      if (kDebugMode) {
-        debugPrint('User not found in any collection');
-      }
-      return null;
-    } catch (e, stackTrace) {
-      if (kDebugMode) {
-        debugPrint('Error getting user by email: $e');
-        debugPrint('Stack trace: $stackTrace');
-      }
-      return null;
+  String _collectionForRole(String role) {
+    switch (role) {
+      case 'admin':
+        return 'admins';
+      case 'instructor':
+        return 'instructors';
+      case 'student':
+        return 'students';
+      default:
+        return '';
     }
   }
 
-  // Helper method to check if a document exists
-  Future<bool> documentExists(String collection, String docId) async {
-    if (!RegExp(r'^\d+$').hasMatch(docId)) {
-      return false;
+  String _messageForCode(String code) {
+    switch (code) {
+      case 'user-not-found':
+      case 'wrong-password':
+      case 'invalid-credential':
+        return 'Invalid email or password';
+      case 'invalid-email':
+        return 'Please enter a valid email address';
+      case 'user-disabled':
+        return 'This account has been disabled. Please contact the administration.';
+      case 'too-many-requests':
+        return 'Too many attempts. Please wait a few minutes and try again.';
+      case 'network-request-failed':
+        return 'Network error. Please check your connection and try again.';
+      default:
+        return 'Invalid email or password';
     }
-    final doc = await _firestore.collection(collection).doc(docId).get();
-    return doc.exists;
-  }
-
-  // Helper method to get document data
-  Future<Map<String, dynamic>?> getDocumentData(
-    String collection,
-    String docId,
-  ) async {
-    if (!RegExp(r'^\d+$').hasMatch(docId)) {
-      return null;
-    }
-    final doc = await _firestore.collection(collection).doc(docId).get();
-    return doc.exists ? doc.data() : null;
   }
 }

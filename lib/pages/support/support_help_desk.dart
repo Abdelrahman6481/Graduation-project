@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../services/student_directory.dart';
 import 'support_ticket_form.dart';
 import 'faq_page.dart';
 
@@ -229,7 +230,10 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
       stream:
           FirebaseFirestore.instance
               .collection('supportTickets')
-              .where('userId', isEqualTo: userId)
+              .where(
+                'studentUid',
+                isEqualTo: StudentDirectory.currentUid ?? '',
+              )
               .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class VisaPaymentPage extends StatefulWidget {
   final double amount;
@@ -402,17 +403,16 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
       // Simulate payment processing delay
       await Future.delayed(const Duration(seconds: 2));
 
-      // Get current user ID (assuming it's available in the authentication system)
+      // Resolve the student's profile id from the signed-in account.
       String? studentId;
-      final querySnapshot =
-          await FirebaseFirestore.instance
-              .collection('students')
-              .where('email', isEqualTo: widget.studentEmail ?? '')
-              .limit(1)
-              .get();
-
-      if (querySnapshot.docs.isNotEmpty) {
-        studentId = querySnapshot.docs.first.id;
+      final User? currentUser = FirebaseAuth.instance.currentUser;
+      if (currentUser != null) {
+        final userDoc =
+            await FirebaseFirestore.instance
+                .collection('users')
+                .doc(currentUser.uid)
+                .get();
+        studentId = userDoc.data()?['profileId']?.toString();
       }
 
       if (studentId != null) {

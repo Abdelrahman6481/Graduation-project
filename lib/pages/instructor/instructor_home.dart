@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'course_content_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/firestore_service.dart';
 import 'grade_entry_form.dart';
@@ -455,6 +456,23 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                     ),
                     const SizedBox(height: 4),
                     Text(course['description'] ?? 'No description available'),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: FilledButton.icon(
+                        onPressed:
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) =>
+                                        CourseContentPage(course: course),
+                              ),
+                            ),
+                        icon: const Icon(Icons.folder_open, size: 18),
+                        label: const Text('Course content'),
+                      ),
+                    ),
 
                     const SizedBox(height: 16),
                     Text(

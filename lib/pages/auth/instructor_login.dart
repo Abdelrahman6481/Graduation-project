@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../services/firestore_service.dart';
+import '../../services/auth_service.dart';
 import '../instructor/instructor_home.dart';
 
 class InstructorLoginPage extends StatefulWidget {
@@ -30,43 +30,35 @@ class _InstructorLoginPageState extends State<InstructorLoginPage> {
       _isLoading = true;
     });
 
-    try {
-      final firestoreService = FirestoreService();
-      final instructor = await firestoreService.getInstructorByEmail(
-        _emailController.text,
-      );
+    final AuthResult result = await AuthService().login(
+      _emailController.text,
+      _passwordController.text,
+    );
 
-      if (instructor == null) {
-        _showError('No instructor found with this email');
-        return;
-      }
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+    });
 
-      if (instructor.password != _passwordController.text) {
-        _showError('Invalid password');
-        return;
-      }
-
-      // Update last login time
-      await firestoreService.updateLastLogin(instructor.id, 'instructor');
-
-      // Navigate to instructor home page
-      if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder:
-              (context) => InstructorHomePage(instructor: instructor.toMap()),
-        ),
-      );
-    } catch (e) {
-      _showError('Error during login: $e');
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+    if (!result.success) {
+      _showError(result.message ?? 'Invalid email or password');
+      return;
     }
+
+    if (result.userType != 'instructor') {
+      await AuthService().signOut();
+      _showError('This is not an instructor account');
+      return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder:
+            (context) =>
+                InstructorHomePage(instructor: result.userData ?? const {}),
+      ),
+    );
   }
 
   void _showError(String message) {

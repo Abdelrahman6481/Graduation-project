@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../services/student_directory.dart';
 import 'package:flutter/foundation.dart';
 
 class CourseRegistration extends StatefulWidget {
@@ -502,8 +503,8 @@ class _CourseRegistrationState extends State<CourseRegistration> {
           await FirebaseFirestore.instance
               .collection('courseRegistrations')
               .where(
-                'studentId',
-                isEqualTo: int.tryParse(studentId) ?? studentId,
+                'studentUid',
+                isEqualTo: StudentDirectory.currentUid ?? '',
               )
               .where('status', isEqualTo: 'active')
               .get();
@@ -626,8 +627,8 @@ class _CourseRegistrationState extends State<CourseRegistration> {
           await FirebaseFirestore.instance
               .collection('courseRegistrations')
               .where(
-                'studentId',
-                isEqualTo: int.tryParse(studentId) ?? studentId,
+                'studentUid',
+                isEqualTo: StudentDirectory.currentUid ?? '',
               )
               .where('status', isEqualTo: 'completed')
               .get();
@@ -702,8 +703,8 @@ class _CourseRegistrationState extends State<CourseRegistration> {
             await FirebaseFirestore.instance
                 .collection('courseRegistrations')
                 .where(
-                  'studentId',
-                  isEqualTo: int.tryParse(studentId) ?? studentId,
+                  'studentUid',
+                  isEqualTo: StudentDirectory.currentUid ?? '',
                 )
                 .where('courseId', isEqualTo: courseId)
                 .where('status', isEqualTo: 'active')
@@ -715,6 +716,7 @@ class _CourseRegistrationState extends State<CourseRegistration> {
               .collection('courseRegistrations')
               .add({
                 'studentId': int.tryParse(studentId) ?? studentId,
+                'studentUid': StudentDirectory.currentUid,
                 'courseId': courseId,
                 'registrationDate': FieldValue.serverTimestamp(),
                 'status': 'active',
