@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'course_materials_page.dart';
 import 'package:intl/intl.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -157,6 +158,7 @@ class _SchedulePageState extends State<SchedulePage>
 
               schedulesData.add({
                 'subject': subject,
+                'courseId': courseId,
                 'courseCode': courseCode,
                 'day': day,
                 'startTime': startTime,
@@ -392,7 +394,20 @@ class _SchedulePageState extends State<SchedulePage>
           color: Colors.transparent,
           child: InkWell(
             onTap: () {
-              // Schedule detail logic
+              final String courseId = schedule['courseId']?.toString() ?? '';
+              if (courseId.isEmpty) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder:
+                      (context) => CourseMaterialsPage(
+                        course: {
+                          'id': courseId,
+                          'code': schedule['courseCode'] ?? '',
+                        },
+                      ),
+                ),
+              );
             },
             child: Padding(
               padding: const EdgeInsets.all(20),

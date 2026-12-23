@@ -98,6 +98,9 @@ async function migrate() {
             { role, profileId: doc.id, email, name: data.name || '' },
             { merge: true }
           );
+          // The role claim is what Cloud Storage rules read (they cannot read
+          // Firestore). Tokens pick it up on the next refresh.
+          await admin.auth().setCustomUserClaims(existing.uid, { role });
         }
         report.linked++;
         console.log(`  = ${label} -> existing auth user ${existing.uid}`);
@@ -117,6 +120,7 @@ async function migrate() {
           name: data.name || '',
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
         });
+        await admin.auth().setCustomUserClaims(created.uid, { role });
         report.created++;
         console.log(`  + ${label} -> new auth user ${created.uid}`);
       } else {
@@ -184,6 +188,17 @@ async function backfill() {
   });
 
   console.log(`students with an auth account: ${students.length}`);
+
+  let claims = 0;
+  for (const userDoc of usersSnapshot.docs) {
+    const data = userDoc.data() || {};
+    if (!data.role) continue;
+    if (apply) {
+      await admin.auth().setCustomUserClaims(userDoc.id, { role: data.role });
+    }
+    claims++;
+  }
+  console.log(`role claims ${apply ? 'set' : 'to set'}: ${claims}`);
 
   let indexed = 0;
   for (const student of students) {
