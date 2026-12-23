@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/course_content_models.dart';
 import '../../services/course_content_service.dart';
+import 'assignments_page.dart';
 
 /// Instructor: build the course content - modules, and materials inside them.
 class CourseContentPage extends StatefulWidget {
@@ -198,7 +199,25 @@ class _CourseContentPageState extends State<CourseContentPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.course['code']} content')),
+      appBar: AppBar(
+        title: Text('${widget.course['code']} content'),
+        actions: [
+          TextButton.icon(
+            onPressed:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder:
+                        (context) => InstructorAssignmentsPage(
+                          course: widget.course,
+                        ),
+                  ),
+                ),
+            icon: const Icon(Icons.assignment_outlined, size: 18),
+            label: const Text('Assignments'),
+          ),
+        ],
+      ),
       body: StreamBuilder<List<CourseModule>>(
         stream: _service.modulesStream(_courseId),
         builder: (context, moduleSnapshot) {

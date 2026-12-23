@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../models/course_content_models.dart';
 import '../../services/course_content_service.dart';
+import 'assignments_page.dart';
 
 /// Student: the published content of one course, grouped by module.
 class CourseMaterialsPage extends StatefulWidget {
@@ -21,7 +22,25 @@ class _CourseMaterialsPageState extends State<CourseMaterialsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.course['code']} materials')),
+      appBar: AppBar(
+        title: Text('${widget.course['code']} materials'),
+        actions: [
+          TextButton.icon(
+            onPressed:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder:
+                        (context) => StudentAssignmentsPage(
+                          course: widget.course,
+                        ),
+                  ),
+                ),
+            icon: const Icon(Icons.assignment_outlined, size: 18),
+            label: const Text('Assignments'),
+          ),
+        ],
+      ),
       body: StreamBuilder<List<CourseModule>>(
         stream: _service.modulesStream(_courseId, onlyPublished: true),
         builder: (context, moduleSnapshot) {

@@ -143,7 +143,8 @@ service cloud.firestore {
 
     // --- Assignments and submissions --------------------------------------
     match /assignments/{assignmentId} {
-      allow read: if isSignedIn();
+      allow read: if isStaff() ||
+        (isSignedIn() && resource.data.published == true);
       allow write: if isStaff();
     }
 
