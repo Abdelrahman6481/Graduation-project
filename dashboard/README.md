@@ -18,8 +18,12 @@ admins and instructors a wide screen for the things that are painful on a phone.
 - **Courses**: the whole catalogue; an instructor sees only the courses where
   `courses.instructorId` is their id.
 - **Students** (admin): search by name or email over the `students` collection.
-- **Approvals** (admin): read-only list of `studentResults` where
-  `isPublished == false`. Approving stays in the mobile admin flow for now.
+- **Approvals** (admin): `studentResults` where `isPublished == false`, with a
+  **Publish** button - the same action as approving in the mobile app (sets
+  `isPublished`, `publishedAt`, `updatedAt`), behind a confirmation dialog.
+- **Announcements** (staff): the announcement feed plus **New announcement**,
+  writing the same document shape the app reads (title, content, category,
+  date, isUrgent).
 - **My records** (student): published results, read through `studentUid`.
 
 ## Before it runs
@@ -49,7 +53,8 @@ firebase deploy --only hosting   # once you add a hosting target for dashboard/
 
 ## Where this stops
 
-Everything above reads data the mobile app already writes. Writing from the
-dashboard (approving results, adding students, recording attendance) is the next
-step and needs a decision on which actions move here, because every one of them
-also exists in the app.
+Two write actions exist here (publishing a result, publishing an announcement);
+everything else is read-only. Adding students, recording attendance or entering
+grades from the dashboard is the next step and needs a decision on which actions
+move here, because every one of them also exists in the app and two write paths
+for the same record is how data drifts.

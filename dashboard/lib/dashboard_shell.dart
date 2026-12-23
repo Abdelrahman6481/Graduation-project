@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'dashboard_user.dart';
+import 'pages/announcements_page.dart';
 import 'pages/approvals_page.dart';
 import 'pages/courses_page.dart';
 import 'pages/my_records_page.dart';
@@ -45,6 +46,16 @@ class _DashboardShellState extends State<DashboardShell> {
           'Approvals',
           Icons.fact_check_outlined,
           ApprovalsPage(user: user),
+        ),
+      );
+    }
+
+    if (user.isAdmin || user.isInstructor) {
+      tabs.add(
+        _Tab(
+          'Announcements',
+          Icons.campaign_outlined,
+          AnnouncementsPage(user: user),
         ),
       );
     }

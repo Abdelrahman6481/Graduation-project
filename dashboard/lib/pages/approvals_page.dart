@@ -1,15 +1,55 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../dashboard_user.dart';
 
 /// Admin only: the results instructors submitted and nobody has approved yet.
-/// Read-only here on purpose - approving stays in the mobile admin flow until
-/// the dashboard has its own review UI.
+/// Approving publishes the result to the student, exactly like the admin screen
+/// in the mobile app: `isPublished`, `publishedAt` and `updatedAt`.
 class ApprovalsPage extends StatelessWidget {
   const ApprovalsPage({super.key, required this.user});
 
   final DashboardUser user;
+
+  Future<void> _approve(BuildContext context, String resultId) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Publish this result?'),
+            content: const Text(
+              'The student will see this grade in the app immediately.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Publish'),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true) return;
+
+    await FirebaseFirestore.instance
+        .collection('studentResults')
+        .doc(resultId)
+        .update({
+          'isPublished': true,
+          'publishedAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+          'publishedBy': FirebaseAuth.instance.currentUser?.uid,
+        });
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Result published')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +64,7 @@ class ApprovalsPage extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Approve or reject from the admin screens in the mobile app for now.',
+            'Publishing here is the same action as approving in the mobile app.',
           ),
           const SizedBox(height: 16),
           Expanded(
@@ -62,7 +102,17 @@ class ApprovalsPage extends StatelessWidget {
                       subtitle: Text(
                         'student ${data['studentId'] ?? '-'} · instructor ${data['instructorName'] ?? '-'}',
                       ),
-                      trailing: Text('${data['totalGrade'] ?? '-'}'),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('${data['totalGrade'] ?? '-'}'),
+                          const SizedBox(width: 12),
+                          FilledButton(
+                            onPressed: () => _approve(context, docs[index].id),
+                            child: const Text('Publish'),
+                          ),
+                        ],
+                      ),
                     );
                   },
                 );

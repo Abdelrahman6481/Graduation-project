@@ -136,16 +136,29 @@ tool/                               # One-off Admin SDK scripts (not shipped)
 └── create_admin.js                 # Create an admin account
 
 docs/                               # Phase notes and rollout orders
+
+dashboard/                          # Flutter web dashboard (separate app)
+├── lib/                            # auth gate, role routing, pages
+└── test/                           # unit tests
 ```
 
 ## Future Enhancements
 
+### Done recently
+- Firebase Authentication with role-based rules (no passwords in Firestore)
+- Least-privilege access to every student-owned record
+- Gemini through Firebase AI Logic with App Check (no API key in the app)
+- Course content: modules and materials, authored by instructors
+- Assignment lifecycle: create, submit, grade
+- Web dashboard for staff and students
+
 ### Planned Features
+- **File uploads**: the materials and submissions currently take a URL; Cloud
+  Storage rules are already in place for `courses/{courseId}/**`
 - **Advanced Analytics**: Dashboards for academic performance trends
 - **Mobile Notifications**: Push notifications for important updates
 - **Calendar Integration**: Sync academic events with device calendars
-- **Document Management**: Upload and manage academic documents
-- **Chat System**: Direct messaging between users
+- **Quizzes**: question banks and attempts
 - **Biometric Authentication**: Fingerprint and face recognition login
 
 ### Technical Improvements
@@ -180,6 +193,37 @@ there is no `GEMINI_API_KEY` to set and nothing to leak from the APK.
 firebase deploy --only firestore:indexes   # composite indexes the app queries need
 firebase deploy --only firestore:rules     # only after the matching app build is live
 ```
+
+## The web dashboard
+
+`dashboard/` is a second Flutter app (web only) over the same Firebase project
+and the same `users/{uid}` role model - no second login system, no separate data.
+
+```bash
+cd dashboard
+flutter pub get
+flutter run -d chrome
+```
+
+What it does today: sign-in with the same accounts, role-based tabs, live
+overview counts, the student list (admin), the course catalogue, a per-course
+page with the course content and its assignments, **publishing a result**
+(admin - the same action as approving in the app), and **publishing an
+announcement** (staff - same document shape the app reads). Everything else is
+read-only on purpose.
+
+Before deploying it, add the hosting domain to Authentication -> Settings ->
+Authorized domains, otherwise sign-in fails with `auth/unauthorized-domain`.
+
+## Tests
+
+```bash
+flutter test              # app: course content model parsing
+cd dashboard && flutter test   # dashboard: role helpers
+```
+
+Small on purpose: they cover the pure logic that a wrong change would silently
+break. Anything that needs Firestore or Auth is checked by running the app.
 
 ## Security
 
