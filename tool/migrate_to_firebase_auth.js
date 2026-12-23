@@ -25,7 +25,11 @@
  *        GOOGLE_APPLICATION_CREDENTIALS=/path/key.json node tool/migrate_to_firebase_auth.js check
  *   4. Apply:
  *        GOOGLE_APPLICATION_CREDENTIALS=/path/key.json node tool/migrate_to_firebase_auth.js migrate --apply
- *   5. After the new app version is released:
+ *   5. Before shipping the app build that reads student-owned records:
+ *        GOOGLE_APPLICATION_CREDENTIALS=/path/key.json node tool/migrate_to_firebase_auth.js backfill --apply
+ *      (adds the studentUid field the security rules check, and the
+ *      studentUids/{studentId} index the app uses to fill it in)
+ *   6. After the new app version is released:
  *        GOOGLE_APPLICATION_CREDENTIALS=/path/key.json node tool/migrate_to_firebase_auth.js strip --apply
  *
  * Safe to run more than once: accounts that are already linked are skipped.
@@ -43,8 +47,8 @@ const args = process.argv.slice(2);
 const command = args[0];
 const apply = args.includes('--apply');
 
-if (!['check', 'migrate', 'strip'].includes(command)) {
-  console.error('Usage: node tool/migrate_to_firebase_auth.js <check|migrate|strip> [--apply]');
+if (!['check', 'migrate', 'strip', 'backfill'].includes(command)) {
+  console.error('Usage: node tool/migrate_to_firebase_auth.js <check|migrate|backfill|strip> [--apply]');
   process.exit(1);
 }
 
@@ -160,11 +164,103 @@ async function strip() {
   }
 }
 
+/**
+ * Adds `studentUid` to every document that belongs to a student, so the
+ * security rules can check ownership directly instead of trusting a client
+ * filter on the numeric student id. Also writes studentUids/{studentId}.
+ */
+async function backfill() {
+  const usersSnapshot = await db.collection('users').get();
+  const uidByProfileId = new Map();
+  const students = [];
+
+  usersSnapshot.forEach((doc) => {
+    const data = doc.data() || {};
+    if (data.role !== 'student') return;
+    const profileId = String(data.profileId || '');
+    if (!profileId) return;
+    uidByProfileId.set(profileId, doc.id);
+    students.push({ studentId: profileId, uid: doc.id, name: data.name || '' });
+  });
+
+  console.log(`students with an auth account: ${students.length}`);
+
+  let indexed = 0;
+  for (const student of students) {
+    if (apply) {
+      await db.collection('studentUids').doc(student.studentId).set({
+        uid: student.uid,
+        name: student.name,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+    }
+    indexed++;
+  }
+  console.log(`studentUids documents written: ${indexed}`);
+
+  const targets = [
+    { collection: 'attendance', idField: 'studentId' },
+    { collection: 'payments', idField: 'studentId' },
+    { collection: 'studentResults', idField: 'studentId' },
+    { collection: 'courseRegistrations', idField: 'studentId' },
+    { collection: 'submissions', idField: 'studentId' },
+    { collection: 'grades', idField: 'studentId' },
+    { collection: 'supportTickets', idField: 'userId' },
+  ];
+
+  const report = { updated: 0, alreadyOk: 0, orphaned: [] };
+
+  for (const target of targets) {
+    const snapshot = await db.collection(target.collection).get();
+    let updated = 0;
+    let ok = 0;
+    let orphans = 0;
+
+    for (const doc of snapshot.docs) {
+      const data = doc.data() || {};
+      const rawId = data[target.idField] !== undefined ? data[target.idField] : doc.id;
+      const studentId = String(rawId);
+      const uid = uidByProfileId.get(studentId);
+
+      if (!uid) {
+        orphans++;
+        report.orphaned.push(`${target.collection}/${doc.id} (${target.idField}=${studentId})`);
+        continue;
+      }
+      if (data.studentUid === uid) {
+        ok++;
+        continue;
+      }
+      if (apply) {
+        await doc.ref.update({ studentUid: uid });
+      }
+      updated++;
+    }
+
+    report.updated += updated;
+    report.alreadyOk += ok;
+    console.log(
+      `  ${target.collection}: ${snapshot.size} doc(s) - ${updated} ${apply ? 'updated' : 'to update'}, ${ok} already ok, ${orphans} without a matching student`
+    );
+  }
+
+  console.log('\n--- summary ---');
+  console.log(`studentUids documents : ${indexed}`);
+  console.log(`documents updated     : ${report.updated}`);
+  console.log(`already correct       : ${report.alreadyOk}`);
+  console.log(`no matching student   : ${report.orphaned.length}`);
+  report.orphaned.slice(0, 30).forEach((line) => console.log(`   - ${line}`));
+  if (!apply) {
+    console.log('\nDry run - nothing was written. Re-run with --apply to make the changes.');
+  }
+}
+
 (async () => {
   try {
     if (command === 'migrate') await migrate();
     if (command === 'check') await migrate();
     if (command === 'strip') await strip();
+    if (command === 'backfill') await backfill();
   } catch (e) {
     console.error('Failed:', e.message || e);
     process.exit(1);

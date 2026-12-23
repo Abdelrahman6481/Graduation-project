@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/firestore_service.dart';
+import '../../services/student_directory.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class GradeEntryForm extends StatefulWidget {
@@ -574,8 +575,12 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
       final studentName = selectedStudent['name'] ?? 'Unknown Student';
 
       // Create a batch of grades to submit
+      final String? gradeStudentUid = await StudentDirectory.uidFor(
+        _selectedStudentId,
+      );
       final gradeData = {
         'studentId': _selectedStudentId.toString(),
+        if (gradeStudentUid != null) 'studentUid': gradeStudentUid,
         'studentName': studentName,
         'courseId': courseId.toString(),
         'courseCode': widget.course['code'] ?? 'Unknown Code',

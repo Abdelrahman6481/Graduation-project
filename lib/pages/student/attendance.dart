@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/firestore_service.dart';
+import '../../services/student_directory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 
@@ -112,6 +113,7 @@ class _AttendancePageState extends State<AttendancePage> {
         // Get all course registrations for this student
         final registrations = await _firestoreService.getStudentRegistrations(
           _studentId,
+          studentUid: StudentDirectory.currentUid,
         );
 
         if (registrations.isEmpty) {
@@ -154,7 +156,10 @@ class _AttendancePageState extends State<AttendancePage> {
 
         // Subscribe to real-time attendance updates for this student
         _attendanceStreamSubscription = _firestoreService
-            .getAllAttendanceStreamForStudent(_studentId)
+            .getAllAttendanceStreamForStudent(
+              _studentId,
+              studentUid: StudentDirectory.currentUid,
+            )
             .listen(
               (attendanceRecords) {
                 if (!mounted) return;
@@ -249,7 +254,10 @@ class _AttendancePageState extends State<AttendancePage> {
         // Initial load of data
         final allAttendanceRecords =
             await _firestoreService
-                .getAllAttendanceStreamForStudent(_studentId)
+                .getAllAttendanceStreamForStudent(
+                  _studentId,
+                  studentUid: StudentDirectory.currentUid,
+                )
                 .first;
 
         if (allAttendanceRecords.isEmpty && mounted) {

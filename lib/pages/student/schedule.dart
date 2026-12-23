@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../services/student_directory.dart';
 
 class SchedulePage extends StatefulWidget {
   final Map<String, dynamic>? userData;
@@ -85,7 +86,10 @@ class _SchedulePageState extends State<SchedulePage>
           final registrationsSnapshot =
               await FirebaseFirestore.instance
                   .collection('courseRegistrations')
-                  .where('studentId', isEqualTo: int.tryParse(userId) ?? userId)
+                  .where(
+                    'studentUid',
+                    isEqualTo: StudentDirectory.currentUid ?? '',
+                  )
                   .where('status', isEqualTo: 'active')
                   .get();
 

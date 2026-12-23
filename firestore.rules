@@ -102,8 +102,10 @@ service cloud.firestore {
 
     // --- Registration -----------------------------------------------------
     match /courseRegistrations/{registrationId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
+      allow read: if isStaff() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid);
+      allow create: if isStaff() ||
+        (isStudent() && request.resource.data.studentUid == request.auth.uid);
       allow update, delete: if isStaff();
     }
 
@@ -113,8 +115,10 @@ service cloud.firestore {
     }
 
     // --- Attendance -------------------------------------------------------
+    // A student reads only the records that carry their own uid.
     match /attendance/{attendanceId} {
-      allow read: if isSignedIn();
+      allow read: if isStaff() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid);
       allow write: if isStaff();
     }
 
@@ -130,27 +134,39 @@ service cloud.firestore {
     }
 
     match /submissions/{submissionId} {
-      allow read: if isSignedIn();
-      allow create, update: if isSignedIn();
+      allow read: if isStaff() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid);
+      allow create: if isStaff() ||
+        (isStudent() && request.resource.data.studentUid == request.auth.uid);
+      allow update: if isStaff() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid);
       allow delete: if isStaff();
     }
 
     // --- Results and grades -----------------------------------------------
     match /studentResults/{resultId} {
-      allow read: if isSignedIn();
+      allow read: if isStaff() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid);
       allow write: if isStaff();
     }
 
     match /grades/{gradeId} {
-      allow read: if isStaff();
+      allow read: if isStaff() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid);
       allow create, update: if isStaff();
       allow delete: if isAdmin();
     }
 
     // --- Payments ---------------------------------------------------------
     match /payments/{paymentId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
+      allow read: if isStaff() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid);
+      allow create, delete: if isAdmin();
+      // A student may only mark their own payment as paid.
+      allow update: if isAdmin() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['status', 'amountPaid', 'lastUpdated']));
     }
 
     // --- Announcements and exams ------------------------------------------
@@ -166,9 +182,11 @@ service cloud.firestore {
 
     // --- Support tickets --------------------------------------------------
     match /supportTickets/{ticketId} {
-      allow read: if isSignedIn();
+      allow read: if isStaff() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid);
       allow create: if isSignedIn();
-      allow update: if isSignedIn();
+      allow update: if isStaff() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid);
       allow delete: if isStaff();
 
       match /responses/{responseId} {
@@ -181,6 +199,12 @@ service cloud.firestore {
     // --- AI chat history --------------------------------------------------
     match /chatHistory/{entryId} {
       allow read, write: if isSignedIn();
+    }
+
+    // --- Student id -> uid index (written by the migration script) ---------
+    match /studentUids/{studentId} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
     }
 
     // --- Everything else is closed ----------------------------------------

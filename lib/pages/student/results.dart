@@ -3,6 +3,7 @@ import 'package:animate_do/animate_do.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/firestore_service.dart';
+import '../../services/student_directory.dart';
 
 class ResultsPage extends StatefulWidget {
   final Map<String, dynamic>? student;
@@ -73,6 +74,7 @@ class _ResultsPageState extends State<ResultsPage>
       //! الخطوة الأولى: هنجيب النتايج اللي تم الموافقة عليها من الأدمن
       final approvedGrades = await _firestoreService.getApprovedGrades(
         _studentId,
+        studentUid: StudentDirectory.currentUid,
       );
 
       if (approvedGrades.isNotEmpty) {
@@ -111,7 +113,10 @@ class _ResultsPageState extends State<ResultsPage>
 
       //! الخطوة الثانية: هنحاول نجيب النتايج المنشورة من كوليكشن studentResults
       final publishedResults = await _firestoreService
-          .getStudentAcademicResults(_studentId);
+          .getStudentAcademicResults(
+            _studentId,
+            studentUid: StudentDirectory.currentUid,
+          );
 
       //! هنجهز النتايج المنشورة من كوليكشن studentResults
       if (publishedResults.isNotEmpty) {

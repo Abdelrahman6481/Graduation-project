@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/firestore_models.dart';
+import 'student_directory.dart';
 import 'package:flutter/foundation.dart';
 
 class FirestoreService {
@@ -247,15 +248,20 @@ class FirestoreService {
   }
 
   Future<List<CourseRegistration>> getStudentRegistrations(
-    int studentId,
-  ) async {
+    int studentId, {
+    String? studentUid,
+  }) async {
     try {
       final docId = _validateAndConvertId(studentId);
-      final snapshot =
-          await _firestore
-              .collection('courseRegistrations')
-              .where('studentId', isEqualTo: studentId)
-              .get();
+      final Query<Map<String, dynamic>> query =
+          studentUid != null
+              ? _firestore
+                  .collection('courseRegistrations')
+                  .where('studentUid', isEqualTo: studentUid)
+              : _firestore
+                  .collection('courseRegistrations')
+                  .where('studentId', isEqualTo: studentId);
+      final snapshot = await query.get();
       return snapshot.docs
           .map((doc) => CourseRegistration.fromMap(doc.data()))
           .toList();
@@ -277,9 +283,11 @@ class FirestoreService {
       // Create a unique ID based on student, course, and date
       final dateStr = '${date.year}-${date.month}-${date.day}';
       final docId = '${studentId}_${courseId}_$dateStr';
+      final String? studentUid = await StudentDirectory.uidFor(studentId);
 
       await _firestore.collection('attendance').doc(docId).set({
         'studentId': studentId,
+        if (studentUid != null) 'studentUid': studentUid,
         'courseId': courseId,
         'date': date,
         'isPresent': isPresent,
@@ -323,13 +331,17 @@ class FirestoreService {
 
   Future<List<Map<String, dynamic>>> getAttendanceForStudent(
     int studentId,
-    int courseId,
-  ) async {
+    int courseId, {
+    String? studentUid,
+  }) async {
     try {
+      Query<Map<String, dynamic>> query = _firestore.collection('attendance');
+      query =
+          studentUid != null
+              ? query.where('studentUid', isEqualTo: studentUid)
+              : query.where('studentId', isEqualTo: studentId);
       final snapshot =
-          await _firestore
-              .collection('attendance')
-              .where('studentId', isEqualTo: studentId)
+          await query
               .where('courseId', isEqualTo: courseId)
               .orderBy('date', descending: true)
               .get();
@@ -346,12 +358,19 @@ class FirestoreService {
   // Get real-time stream of attendance for a student
   Stream<List<Map<String, dynamic>>> getAttendanceStreamForStudent(
     int studentId,
-    int courseId,
-  ) {
+    int courseId, {
+    String? studentUid,
+  }) {
     try {
-      return _firestore
-          .collection('attendance')
-          .where('studentId', isEqualTo: studentId)
+      final Query<Map<String, dynamic>> base =
+          studentUid != null
+              ? _firestore
+                  .collection('attendance')
+                  .where('studentUid', isEqualTo: studentUid)
+              : _firestore
+                  .collection('attendance')
+                  .where('studentId', isEqualTo: studentId);
+      return base
           .where('courseId', isEqualTo: courseId)
           .orderBy('date', descending: true)
           .snapshots()
@@ -369,12 +388,19 @@ class FirestoreService {
 
   // Get real-time stream of all attendance for a student
   Stream<List<Map<String, dynamic>>> getAllAttendanceStreamForStudent(
-    int studentId,
-  ) {
+    int studentId, {
+    String? studentUid,
+  }) {
     try {
-      return _firestore
-          .collection('attendance')
-          .where('studentId', isEqualTo: studentId)
+      final Query<Map<String, dynamic>> base =
+          studentUid != null
+              ? _firestore
+                  .collection('attendance')
+                  .where('studentUid', isEqualTo: studentUid)
+              : _firestore
+                  .collection('attendance')
+                  .where('studentId', isEqualTo: studentId);
+      return base
           .orderBy('date', descending: true)
           .snapshots()
           .map(
@@ -443,8 +469,10 @@ class FirestoreService {
       final docId = '${studentId}_${courseId}';
 
       // Create result document
+      final String? resultStudentUid = await StudentDirectory.uidFor(studentId);
       final resultData = {
         'studentId': studentId.toString(),
+        if (resultStudentUid != null) 'studentUid': resultStudentUid,
         'courseId': courseId.toString(),
         'courseName': courseName,
         'courseCode': courseCode,
@@ -704,13 +732,20 @@ class FirestoreService {
 
   // Get all academic results for a student
   Future<List<Map<String, dynamic>>> getStudentAcademicResults(
-    int studentId,
-  ) async {
+    int studentId, {
+    String? studentUid,
+  }) async {
     try {
+      final Query<Map<String, dynamic>> base =
+          studentUid != null
+              ? _firestore
+                  .collection('studentResults')
+                  .where('studentUid', isEqualTo: studentUid)
+              : _firestore
+                  .collection('studentResults')
+                  .where('studentId', isEqualTo: studentId.toString());
       final resultsQuery =
-          await _firestore
-              .collection('studentResults')
-              .where('studentId', isEqualTo: studentId.toString())
+          await base
               .where(
                 'isPublished',
                 isEqualTo: true,
@@ -775,14 +810,21 @@ class FirestoreService {
   }
 
   // Get approved grades for a student
-  Future<List<Map<String, dynamic>>> getApprovedGrades(int studentId) async {
+  Future<List<Map<String, dynamic>>> getApprovedGrades(
+    int studentId, {
+    String? studentUid,
+  }) async {
     try {
+      final Query<Map<String, dynamic>> base =
+          studentUid != null
+              ? _firestore
+                  .collection('grades')
+                  .where('studentUid', isEqualTo: studentUid)
+              : _firestore
+                  .collection('grades')
+                  .where('studentId', isEqualTo: studentId.toString());
       final snapshot =
-          await _firestore
-              .collection('grades')
-              .where('studentId', isEqualTo: studentId.toString())
-              .where('status', isEqualTo: 'approved')
-              .get();
+          await base.where('status', isEqualTo: 'approved').get();
 
       List<Map<String, dynamic>> approvedGrades = [];
 
@@ -889,14 +931,21 @@ class FirestoreService {
     }
   }
 
-  Future<List<Submission>> getStudentSubmissions(int studentId) async {
+  Future<List<Submission>> getStudentSubmissions(
+    int studentId, {
+    String? studentUid,
+  }) async {
     try {
       final docId = _validateAndConvertId(studentId);
-      final snapshot =
-          await _firestore
-              .collection('submissions')
-              .where('studentId', isEqualTo: studentId)
-              .get();
+      final Query<Map<String, dynamic>> query =
+          studentUid != null
+              ? _firestore
+                  .collection('submissions')
+                  .where('studentUid', isEqualTo: studentUid)
+              : _firestore
+                  .collection('submissions')
+                  .where('studentId', isEqualTo: studentId);
+      final snapshot = await query.get();
       return snapshot.docs
           .map((doc) => Submission.fromMap(doc.data()))
           .toList();
