@@ -25,10 +25,12 @@ enabled on the project. It is named once, at the top of `chat_service.dart`.
 
 Project: `new-portal-666a3`, Android app `com.example.cic_hub`.
 
-1. **Turn on AI Logic.** Firebase console -> AI Logic -> *Get started*. When it asks
-   for a Gemini API provider, pick **Gemini Developer API** (the guided workflow says
-   "no cost"; the other option, Agent Platform / Vertex AI, needs billing). This step
-   enables the required APIs and turns on **App Check enforcement for AI Logic only**.
+1. ~~Turn on AI Logic.~~ **Already done** on the project: AI Logic is enabled with the
+   **Gemini Developer API** provider (the no-cost one, not Agent Platform / Vertex AI),
+   and App Check enforcement is on for AI Logic only. The AI Logic dashboard now lists
+   `com.example.cic_hub` as *Unregistered* for App Check - that is the next step.
+   Optional: the setup wizard also switched on **AI monitoring**; it shows no data and
+   costs nothing until the app sends traffic, and it can be turned off on that tab.
 2. **Register the app for App Check.** Security -> App Check -> Apps -> the Android
    app -> Play Integrity. Firebase also wants the app's **SHA-256** fingerprint:
    Project settings -> Your apps -> Add fingerprint. Get it with
