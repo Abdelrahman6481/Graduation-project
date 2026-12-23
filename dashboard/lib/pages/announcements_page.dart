@@ -20,11 +20,14 @@ class AnnouncementsPage extends StatefulWidget {
 }
 
 class _AnnouncementsPageState extends State<AnnouncementsPage> {
+  /// Same list the mobile admin screen offers, so a category created here
+  /// filters the same way in the app.
   static const List<String> _categories = [
     'General',
-    'Academic',
     'Exams',
     'Events',
+    'Projects',
+    'Deadlines',
   ];
 
   Future<void> _create() async {
