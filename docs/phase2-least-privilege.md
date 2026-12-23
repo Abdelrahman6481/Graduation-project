@@ -22,7 +22,8 @@ rules to `resource.data.studentUid == request.auth.uid`.
 | Student queries | `attendance.dart`, `results.dart`, `schedule.dart`, `course_registration.dart`, `support_help_desk.dart` and the matching `FirestoreService` methods now filter on `studentUid`. The service methods take an optional `studentUid:` so staff screens keep their old `studentId` behaviour. |
 | Writes | `recordAttendance`, the result and grade documents, course registrations, submissions and support tickets now store `studentUid`. |
 | `tool/migrate_to_firebase_auth.js` | New `backfill` command: writes `studentUids/{studentId}` for every student and adds `studentUid` to every existing document in those collections. Dry run by default. |
-| `firestore.indexes.json` | **New.** The six composite indexes the new queries need. Deploy with `firebase deploy --only firestore:indexes`. |
+| `lib/pages/student/chat_ai.dart` | The AI chat log gets the same treatment: it is written with `studentUid` and read through it, so one student can no longer read another's chat history. |
+| `firestore.indexes.json` | **New.** The seven composite indexes the new queries need. Deploy with `firebase deploy --only firestore:indexes`. |
 
 ## Order of work
 
@@ -38,9 +39,6 @@ run, a student's own documents carry no `studentUid` and the new rules hide them
 
 ## Still open after this phase
 
-- `chatHistory` (the AI chat log) is still readable by any signed-in user. It is
-  the only one left; it needs the same `studentUid` treatment plus an index on
-  `(studentUid, timestamp)`.
 - `students` is still readable by staff as a whole collection, which is intended
   for the admin screens, but worth revisiting if a student-facing directory ever
   appears.

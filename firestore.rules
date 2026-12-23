@@ -198,7 +198,12 @@ service cloud.firestore {
 
     // --- AI chat history --------------------------------------------------
     match /chatHistory/{entryId} {
-      allow read, write: if isSignedIn();
+      allow read: if isStaff() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid);
+      allow create: if isSignedIn() &&
+        request.resource.data.studentUid == request.auth.uid;
+      allow update, delete: if isStaff() ||
+        (isStudent() && resource.data.studentUid == request.auth.uid);
     }
 
     // --- Student id -> uid index (written by the migration script) ---------
