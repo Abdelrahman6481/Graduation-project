@@ -8,14 +8,29 @@ import 'package:flutter/foundation.dart';
 /// project instead of to a key that anyone could pull out of the APK.
 class ChatService {
   /// The model is named in one place so it is easy to change.
-  /// `gemini-4-hydrogen` is the current general-use model and does not need
-  /// billing enabled on the project.
-  static const String _modelName = 'gemini-4-hydrogen';
+  ///
+  /// `gemini-helium` is the current general-use model and needs no billing
+  /// (Firebase lists it as "billing not required"). It is the refresh of
+  /// Gemini 4 Hydrogen and the one that supports the MINIMAL thinking level.
+  static const String _modelName = 'gemini-helium';
 
   static GenerativeModel? _model;
 
   static GenerativeModel get _instance {
-    _model ??= FirebaseAI.googleAI().generativeModel(model: _modelName);
+    _model ??= FirebaseAI.googleAI().generativeModel(
+      model: _modelName,
+      generationConfig: GenerationConfig(
+        // MINIMAL thinking: answers arrive faster and the model spends far
+        // fewer thinking tokens, which is what keeps a free-tier project inside
+        // its daily quota. Thinking tokens are counted against the quota.
+        thinkingConfig: ThinkingConfig.withThinkingLevel(
+          ThinkingLevel.minimal,
+        ),
+        // A student answer does not need an essay; capping the output also caps
+        // the quota each message can consume.
+        maxOutputTokens: 1024,
+      ),
+    );
     return _model!;
   }
 
