@@ -1,0 +1,12 @@
+{
+  "name": "cic-hub-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One-off admin scripts for the CIC Hub Firebase project (migration, backfill).",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "firebase-admin": "14.7.0"
+  }
+}

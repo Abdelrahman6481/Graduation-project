@@ -20,7 +20,8 @@
  *   1. Firebase console -> Project settings -> Service accounts ->
  *      "Generate new private key". Save the file OUTSIDE the repo.
  *      Never commit it; .gitignore already blocks *firebase-adminsdk*.json.
- *   2. npm install firebase-admin
+ *   2. cd tool && npm install    (installs firebase-admin 14.7.0, pinned in
+ *      tool/package.json; use `npm ci` for an exact reinstall)
  *   3. Dry run first (writes nothing):
  *        GOOGLE_APPLICATION_CREDENTIALS=/path/key.json node tool/migrate_to_firebase_auth.js check
  *   4. Apply:
@@ -35,7 +36,9 @@
  * Safe to run more than once: accounts that are already linked are skipped.
  */
 
-const admin = require('firebase-admin');
+const { initializeApp, applicationDefault } = require('firebase-admin/app');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+const { getAuth } = require('firebase-admin/auth');
 
 const COLLECTIONS = [
   { name: 'admins', role: 'admin' },
@@ -52,8 +55,11 @@ if (!['check', 'migrate', 'strip', 'backfill'].includes(command)) {
   process.exit(1);
 }
 
-admin.initializeApp({ credential: admin.credential.applicationDefault() });
-const db = admin.firestore();
+// applicationDefault() reads GOOGLE_APPLICATION_CREDENTIALS (a service-account
+// key you generated yourself) or the credentials of the machine it runs on.
+initializeApp({ credential: applicationDefault() });
+const db = getFirestore();
+const auth = getAuth();
 
 async function migrate() {
   const report = { linked: 0, created: 0, skipped: [], conflicts: [] };
@@ -79,7 +85,7 @@ async function migrate() {
 
       let existing = null;
       try {
-        existing = await admin.auth().getUserByEmail(email);
+        existing = await auth.getUserByEmail(email);
       } catch (e) {
         if (e.code !== 'auth/user-not-found') throw e;
       }
@@ -100,7 +106,7 @@ async function migrate() {
           );
           // The role claim is what Cloud Storage rules read (they cannot read
           // Firestore). Tokens pick it up on the next refresh.
-          await admin.auth().setCustomUserClaims(existing.uid, { role });
+          await auth.setCustomUserClaims(existing.uid, { role });
         }
         report.linked++;
         console.log(`  = ${label} -> existing auth user ${existing.uid}`);
@@ -108,7 +114,7 @@ async function migrate() {
       }
 
       if (apply) {
-        const created = await admin.auth().createUser({
+        const created = await auth.createUser({
           email,
           password,
           displayName: data.name || undefined,
@@ -118,9 +124,9 @@ async function migrate() {
           profileId: doc.id,
           email,
           name: data.name || '',
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: FieldValue.serverTimestamp(),
         });
-        await admin.auth().setCustomUserClaims(created.uid, { role });
+        await auth.setCustomUserClaims(created.uid, { role });
         report.created++;
         console.log(`  + ${label} -> new auth user ${created.uid}`);
       } else {
@@ -153,7 +159,7 @@ async function strip() {
       if (!Object.prototype.hasOwnProperty.call(data, 'password')) continue;
       found++;
       if (apply) {
-        await doc.ref.update({ password: admin.firestore.FieldValue.delete() });
+        await doc.ref.update({ password: FieldValue.delete() });
         removed++;
       }
       console.log(`  ${apply ? '-' : '?'} ${name}/${doc.id} ${apply ? 'password field removed' : 'still has a password field'}`);
@@ -194,7 +200,7 @@ async function backfill() {
     const data = userDoc.data() || {};
     if (!data.role) continue;
     if (apply) {
-      await admin.auth().setCustomUserClaims(userDoc.id, { role: data.role });
+      await auth.setCustomUserClaims(userDoc.id, { role: data.role });
     }
     claims++;
   }
@@ -206,7 +212,7 @@ async function backfill() {
       await db.collection('studentUids').doc(student.studentId).set({
         uid: student.uid,
         name: student.name,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       });
     }
     indexed++;

@@ -54,3 +54,6 @@ service-account*.json
 .env.*
 *.pem
 *.key
+
+# --- Node tooling (tool/) ---
+node_modules/
