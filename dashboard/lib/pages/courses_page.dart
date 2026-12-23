@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../dashboard_user.dart';
+import 'course_detail_page.dart';
 
 /// Courses for everyone. An instructor sees the courses assigned to them
 /// (`courses.instructorId`), which is the field the mobile app already writes.
@@ -49,6 +50,17 @@ class CoursesPage extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final data = docs[index].data();
                     return ListTile(
+                      onTap:
+                          () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => CourseDetailPage(
+                                    user: user,
+                                    course: {'id': docs[index].id, ...data},
+                                  ),
+                            ),
+                          ),
                       leading: const Icon(Icons.menu_book_outlined),
                       title: Text(
                         '${data['code'] ?? ''} — ${data['name'] ?? 'Course'}',
