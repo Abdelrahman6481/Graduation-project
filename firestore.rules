@@ -27,21 +27,19 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function hasUserDoc() {
-      return isSignedIn() &&
-        exists(/databases/$(database)/documents/users/$(request.auth.uid));
-    }
-
-    function userData() {
+    // One document access per check: repeated get() calls on the same path are
+    // served from the evaluation cache, which keeps us well inside Firestore's
+    // access budget for both single-document and query requests.
+    function me() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
     function role() {
-      return hasUserDoc() ? userData().role : '';
+      return isSignedIn() ? me().role : '';
     }
 
     function profileId() {
-      return hasUserDoc() ? string(userData().profileId) : '';
+      return isSignedIn() ? string(me().profileId) : '';
     }
 
     function isAdmin() { return role() == 'admin'; }
