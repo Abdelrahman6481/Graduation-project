@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cic_hub/pages/student/home.dart';
 import 'package:cic_hub/pages/admin/admin_home.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../services/auth_service.dart';
 import '../instructor/instructor_home.dart';
 
 class LoginPage extends StatefulWidget {
@@ -31,121 +31,79 @@ class _LoginPageState extends State<LoginPage> {
 
     setState(() {
       _isLoading = true;
+      _errorMessage = null;
+      _debugInfo = null;
     });
 
-    try {
-      // First check if it's an admin
-      final adminSnapshot =
-          await FirebaseFirestore.instance
-              .collection('admins')
-              .where('email', isEqualTo: _emailController.text)
-              .limit(1)
-              .get();
+    final AuthResult result = await AuthService().login(
+      _emailController.text,
+      _passwordController.text,
+    );
 
-      if (adminSnapshot.docs.isNotEmpty) {
-        final adminData = adminSnapshot.docs.first.data();
-        if (adminData['password'] != _passwordController.text) {
-          _showError('Invalid password');
-          return;
-        }
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+    });
 
-        // Admin login successful
-        await FirebaseFirestore.instance
-            .collection('admins')
-            .doc(adminSnapshot.docs.first.id)
-            .update({'lastLogin': FieldValue.serverTimestamp()});
-
-        if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => AdminHomePage(admin: adminData),
-          ),
-        );
-        return;
-      }
-
-      // Next check if it's an instructor
-      final instructorSnapshot =
-          await FirebaseFirestore.instance
-              .collection('instructors')
-              .where('email', isEqualTo: _emailController.text)
-              .limit(1)
-              .get();
-
-      if (instructorSnapshot.docs.isNotEmpty) {
-        final instructorData = instructorSnapshot.docs.first.data();
-        if (instructorData['password'] != _passwordController.text) {
-          _showError('Invalid password');
-          return;
-        }
-
-        // Instructor login successful
-        await FirebaseFirestore.instance
-            .collection('instructors')
-            .doc(instructorSnapshot.docs.first.id)
-            .update({'lastLogin': FieldValue.serverTimestamp()});
-
-        if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder:
-                (context) => InstructorHomePage(instructor: instructorData),
-          ),
-        );
-        return;
-      }
-
-      // Finally check if it's a student
-      final studentSnapshot =
-          await FirebaseFirestore.instance
-              .collection('students')
-              .where('email', isEqualTo: _emailController.text)
-              .limit(1)
-              .get();
-
-      if (studentSnapshot.docs.isNotEmpty) {
-        final studentData = studentSnapshot.docs.first.data();
-
-        if (studentData['password'] != _passwordController.text) {
-          _showError('Invalid password');
-          return;
-        }
-
-        if (studentData['isBanned'] == true) {
-          _showError('Your account has been banned. Please contact admin.');
-          return;
-        }
-
-        // Student login successful
-        await FirebaseFirestore.instance
-            .collection('students')
-            .doc(studentSnapshot.docs.first.id)
-            .update({'lastLogin': FieldValue.serverTimestamp()});
-
-        if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder:
-                (context) => HomePage(userType: 'student', user: studentData),
-          ),
-        );
-        return;
-      }
-
-      // No user found with provided email
-      _showError('No account found with this email');
-    } catch (e) {
-      _showError('Error during login: $e');
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+    if (!result.success) {
+      _showError(result.message ?? 'Invalid email or password');
+      return;
     }
+
+    final Map<String, dynamic> userData = result.userData ?? <String, dynamic>{};
+
+    switch (result.userType) {
+      case 'admin':
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => AdminHomePage(admin: userData)),
+        );
+        break;
+      case 'instructor':
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => InstructorHomePage(instructor: userData),
+          ),
+        );
+        break;
+      default:
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => HomePage(userType: 'student', user: userData),
+          ),
+        );
+    }
+  }
+
+  Future<void> _resetPassword() async {
+    final String email = _emailController.text.trim();
+    if (email.isEmpty) {
+      _showError('Enter your email first, then tap Forgot Password.');
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    final bool sent = await AuthService().sendPasswordReset(email);
+
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          sent
+              ? 'Password reset link sent to $email'
+              : 'Could not send the reset link. Check the email address.',
+        ),
+      ),
+    );
   }
 
   void _showError(String message) {
@@ -299,7 +257,7 @@ class _LoginPageState extends State<LoginPage> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: () {},
+                        onPressed: _isLoading ? null : _resetPassword,
                         child: Text(
                           "Forgot Password?",
                           style: TextStyle(

@@ -8,14 +8,19 @@ class ChatService {
   // IMPORTANT: Use a Gemini API key from Google AI Studio
   static const String _apiUrl =
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
-  static const String _apiKey =
-      'AIzaSyDx_05TCfWpVdrp4aYNsBUzMZJm8BS50gI'; // ضع مفتاحك هنا
+  // The key is not committed to the repository. Pass it when you build:
+  //   flutter run --dart-define=GEMINI_API_KEY=your_key_here
+  //   flutter build apk --dart-define=GEMINI_API_KEY=your_key_here
+  static const String _apiKey = String.fromEnvironment('GEMINI_API_KEY');
 
   // Retry configuration
   static const int _maxRetries = 3;
   static const Duration _retryDelay = Duration(seconds: 2);
 
   Future<String> getAIResponse(String message) async {
+    if (_apiKey.isEmpty) {
+      return 'AI chat is not configured in this build (missing GEMINI_API_KEY).';
+    }
     if (kDebugMode) {
       print('Sending message to API: $message');
     }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/account_service.dart';
 import '../../services/firestore_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -188,17 +189,25 @@ class _AdminHomePageState extends State<AdminHomePage>
         return;
       }
 
-      // Create new admin document
-      final adminRef = FirebaseFirestore.instance.collection('admins').doc();
-      await adminRef.set({
-        'id': adminRef.id,
-        'name': _adminNameController.text,
-        'email': _adminEmailController.text,
-        'password': _adminPasswordController.text,
-        'phone': _adminPhoneController.text,
-        'address': _adminAddressController.text,
-        'lastLogin': FieldValue.serverTimestamp(),
-      });
+      // Create the sign-in account first, then the admin document under its uid.
+      final ProvisionedAccount account = await AccountService().createAccount(
+        role: 'admin',
+        name: _adminNameController.text,
+        email: _adminEmailController.text,
+        password: _adminPasswordController.text,
+      );
+
+      await FirebaseFirestore.instance
+          .collection('admins')
+          .doc(account.uid)
+          .set({
+            'id': account.uid,
+            'name': _adminNameController.text,
+            'email': _adminEmailController.text.trim(),
+            'phone': _adminPhoneController.text,
+            'address': _adminAddressController.text,
+            'lastLogin': FieldValue.serverTimestamp(),
+          });
 
       _showSnackBar('Admin added successfully!');
 
@@ -472,12 +481,23 @@ class _AdminHomePageState extends State<AdminHomePage>
     });
 
     try {
-      final firestoreService = FirestoreService();
-      await firestoreService.addNewStudent(
-        id: int.parse(_idController.text),
+      final int studentId = int.parse(_idController.text.trim());
+
+      // Create the sign-in account first (runs on a throwaway Firebase app,
+      // so the admin stays signed in).
+      await AccountService().createAccount(
+        role: 'student',
+        profileId: studentId.toString(),
         name: _nameController.text,
         email: _emailController.text,
         password: _passwordController.text,
+      );
+
+      final firestoreService = FirestoreService();
+      await firestoreService.addNewStudent(
+        id: studentId,
+        name: _nameController.text,
+        email: _emailController.text.trim(),
         phone:
             _phoneController
                 .text, // This now contains the complete number with country code
@@ -532,26 +552,6 @@ class _AdminHomePageState extends State<AdminHomePage>
       await _loadStudents();
     } catch (e) {
       _showSnackBar('Error updating student status: $e', isError: true);
-    }
-  }
-
-  Future<void> _addStringIdAdmin(BuildContext context) async {
-    try {
-      await FirebaseFirestore.instance
-          .collection('admins')
-          .doc('m81l0WRZ8eaySsaoY83AaGlNh733')
-          .set({
-            'id': 'm81l0WRZ8eaySsaoY83AaGlNh733',
-            'name': 'String ID Admin',
-            'email': 'stringidadmin@example.com',
-            'password': 'adminpassword',
-            'phone': '0123456789',
-            'address': 'Admin HQ',
-            'lastLogin': FieldValue.serverTimestamp(),
-          });
-      _showSnackBar('Admin m81l0WRZ8eaySsaoY83AaGlNh733 added!');
-    } catch (e) {
-      _showSnackBar('Error: ${e.toString()}', isError: true);
     }
   }
 
@@ -914,13 +914,7 @@ class _AdminHomePageState extends State<AdminHomePage>
               ),
             ],
           ),
-          const SizedBox(height: 32),
-          ElevatedButton(
-            onPressed: () => _addStringIdAdmin(context),
-            child: const Text(
-              'Add Special Admin (ID: m81l0WRZ8eaySsaoY83AaGlNh733)',
-            ),
-          ),
+
         ],
       ),
     );
@@ -2962,14 +2956,23 @@ class _AdminHomePageState extends State<AdminHomePage>
     });
 
     try {
-      final instructorId = int.parse(_instructorIdController.text);
+      final instructorId = int.parse(_instructorIdController.text.trim());
+
+      // Create the sign-in account first (runs on a throwaway Firebase app,
+      // so the admin stays signed in).
+      await AccountService().createAccount(
+        role: 'instructor',
+        profileId: instructorId.toString(),
+        name: _instructorNameController.text,
+        email: _instructorEmailController.text,
+        password: _instructorPasswordController.text,
+      );
 
       // Create the instructor document
       final instructor = {
         'id': instructorId,
         'name': _instructorNameController.text,
-        'email': _instructorEmailController.text,
-        'password': _instructorPasswordController.text,
+        'email': _instructorEmailController.text.trim(),
         'phone': _instructorPhoneController.text,
         'address': _instructorAddressController.text,
         'academicDegree': _instructorDegreeController.text,

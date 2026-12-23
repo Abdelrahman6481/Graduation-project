@@ -23,18 +23,16 @@ class FirestoreService {
 
   // Admin Operations
   Future<void> createAdmin({
-    required int id,
+    required String uid,
     required String name,
     required String email,
-    required String password,
     required String phone,
     required String address,
   }) async {
-    await _firestore.collection('admins').doc(id.toString()).set({
-      'id': id,
+    await _firestore.collection('admins').doc(uid).set({
+      'id': uid,
       'name': name,
       'email': email,
-      'password': password,
       'phone': phone,
       'address': address,
       'lastLogin': FieldValue.serverTimestamp(),
@@ -154,7 +152,6 @@ class FirestoreService {
     required int id,
     required String name,
     required String email,
-    required String password,
     required String phone,
     required String address,
     required int level,
@@ -175,7 +172,6 @@ class FirestoreService {
         id: id,
         name: name,
         email: email,
-        password: password,
         phone: phone,
         address: address,
         level: level,
@@ -191,49 +187,6 @@ class FirestoreService {
       print('New student added successfully with ID: $id');
     } catch (e) {
       print('Error adding new student: $e');
-      rethrow;
-    }
-  }
-
-  // Add new admin with all required fields
-  Future<void> addNewAdmin({
-    required int id,
-    required String name,
-    required String email,
-    required String password,
-    required String phone,
-    required String address,
-  }) async {
-    try {
-      // Check if admin with this ID already exists
-      final existingAdmin = await getAdmin(id);
-      if (existingAdmin != null) {
-        throw Exception('Admin with ID $id already exists');
-      }
-
-      // Create new admin object
-      final newAdmin = Admin(
-        id: id,
-        name: name,
-        email: email,
-        password: password,
-        phone: phone,
-        address: address,
-        lastLogin: DateTime.now(),
-      );
-
-      // Save to Firestore
-      await createAdmin(
-        id: id,
-        name: name,
-        email: email,
-        password: password,
-        phone: phone,
-        address: address,
-      );
-      print('New admin added successfully with ID: $id');
-    } catch (e) {
-      print('Error adding new admin: $e');
       rethrow;
     }
   }
@@ -972,7 +925,6 @@ class FirestoreService {
     required String id,
     required String name,
     required String email,
-    required String password,
     required String phone,
     required String address,
     required int level,
@@ -994,7 +946,6 @@ class FirestoreService {
         'id': id,
         'name': name,
         'email': email,
-        'password': password,
         'phone': phone,
         'address': address,
         'level': level,
@@ -1014,11 +965,10 @@ class FirestoreService {
     }
   }
 
-  // Update student phone and password
-  Future<void> updateStudentPhoneAndPassword({
+  // Update student phone number
+  Future<void> updateStudentPhone({
     required dynamic studentId,
     required String phone,
-    required String password,
   }) async {
     try {
       final docId = _validateAndConvertId(studentId);
@@ -1030,16 +980,15 @@ class FirestoreService {
         throw Exception('Student with ID $studentId does not exist');
       }
 
-      // Update only phone and password fields
+      // Update only the phone field
       await _firestore.collection('students').doc(docId).update({
         'phone': phone,
-        'password': password,
         'lastUpdated': FieldValue.serverTimestamp(),
       });
 
-      print('Phone and password updated for student $studentId');
+      print('Phone updated for student $studentId');
     } catch (e) {
-      print('Error updating student phone and password: $e');
+      print('Error updating student phone: $e');
       rethrow;
     }
   }
@@ -1157,7 +1106,6 @@ class FirestoreService {
     required int id,
     required String name,
     required String email,
-    required String password,
     required String phone,
     required String address,
     required String academicDegree,
@@ -1181,7 +1129,6 @@ class FirestoreService {
         id: id,
         name: name,
         email: email,
-        password: password,
         phone: phone,
         address: address,
         academicDegree: academicDegree,

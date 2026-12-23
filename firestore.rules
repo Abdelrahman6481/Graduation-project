@@ -1,80 +1,193 @@
 rules_version = '2';
 
+// CIC Hub - Firestore security rules (phase 1)
+//
+// Model
+// -----
+// Every signed-in user has a document at users/{uid} holding:
+//     { role: 'student' | 'instructor' | 'admin', profileId: '<doc id>' }
+// profileId points at the matching document in students/ instructors/ admins/.
+// The app writes it when an account is created, and tool/migrate_to_firebase_auth.js
+// backfills it for accounts that already exist.
+//
+// Nobody can read or write Firestore without signing in with Firebase Auth.
+//
+// Known limitation (planned for phase 2): the student-owned collections
+// (attendance, payments, studentResults, courseRegistrations, submissions,
+// supportTickets) are readable by any signed-in user, because the app queries
+// them with `where('studentId', ==, <numeric id>)` and rules cannot prove that
+// filter matches the caller. Phase 2 adds a `studentUid` field and switches
+// those queries over, which lets each rule check the caller directly.
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Helper functions
-    function isAuthenticated() {
+
+    // --- Who is signed in -------------------------------------------------
+    function isSignedIn() {
       return request.auth != null;
     }
-    
-    function isAdmin() {
-      return isAuthenticated() && 
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
-    }
-    
-    function isStudent() {
-      return isAuthenticated() && 
-        exists(/databases/$(database)/documents/students/$(request.auth.uid));
+
+    function hasUserDoc() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
-    // Admin collection
+    function userData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function role() {
+      return hasUserDoc() ? userData().role : '';
+    }
+
+    function profileId() {
+      return hasUserDoc() ? string(userData().profileId) : '';
+    }
+
+    function isAdmin() { return role() == 'admin'; }
+    function isInstructor() { return role() == 'instructor'; }
+    function isStudent() { return role() == 'student'; }
+    function isStaff() { return isAdmin() || isInstructor(); }
+
+    // --- Users ------------------------------------------------------------
+    // A user reads their own role document. Only an admin writes one.
+    match /users/{uid} {
+      allow get: if isSignedIn() && uid == request.auth.uid;
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- Admins -----------------------------------------------------------
+    // Admin records hold phone numbers and are never readable by students or
+    // instructors.
     match /admins/{adminId} {
       allow read: if isAdmin();
       allow write: if isAdmin();
     }
 
-    // Students collection
+    // --- Instructors ------------------------------------------------------
+    // Signed-in users read instructor names for course cards; only an admin
+    // changes them.
+    match /instructors/{instructorId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // --- Students ---------------------------------------------------------
     match /students/{studentId} {
-      allow read: if isAdmin() || (isStudent() && studentId == request.auth.uid);
-      allow write: if isAdmin();
+      allow get: if isStaff() || (isStudent() && studentId == profileId());
+      allow list: if isStaff();
+      allow create, delete: if isAdmin();
+      // A student may only change their own phone number; everything else is
+      // admin-only.
+      allow update: if isAdmin() ||
+        (isStudent() && studentId == profileId() &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['phone', 'lastLogin', 'lastUpdated']));
     }
 
-    // Courses collection
+    // --- Courses ----------------------------------------------------------
     match /courses/{courseId} {
-      allow read: if isAuthenticated();
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
-    // Course Registrations collection
+    match /course_instructors/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /faculty/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // --- Registration -----------------------------------------------------
     match /courseRegistrations/{registrationId} {
-      allow read: if isAdmin() || (isStudent() && resource.data.studentId == request.auth.uid);
-      allow create: if isAdmin();
-      allow update, delete: if isAdmin();
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isStaff();
     }
 
-    // Attendance collection
+    match /registrations/{registrationId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    // --- Attendance -------------------------------------------------------
     match /attendance/{attendanceId} {
-      allow read: if isAdmin() || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    match /instructorAssignments/{docId} {
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
-    // Assignments collection
+    // --- Assignments and submissions --------------------------------------
     match /assignments/{assignmentId} {
-      allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow read: if isSignedIn();
+      allow write: if isStaff();
     }
 
-    // Student Submissions collection
     match /submissions/{submissionId} {
-      allow read: if isAdmin() || (isStudent() && resource.data.studentId == request.auth.uid);
-      allow create: if isStudent();
-      allow update: if isAdmin() || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn();
+      allow delete: if isStaff();
+    }
+
+    // --- Results and grades -----------------------------------------------
+    match /studentResults/{resultId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    match /grades/{gradeId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
       allow delete: if isAdmin();
     }
 
-    // Allow read/write access to the payments collection for admins only
-    match /payments/{document=**} {
-      allow read: if isAdmin();
-      // Students can read their own payment status
-      allow read: if request.auth != null && 
-                 resource.data.studentId == request.auth.uid;
-      // Only admins can create or update payment records
+    // --- Payments ---------------------------------------------------------
+    match /payments/{paymentId} {
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
-    // Default deny
+    // --- Announcements and exams ------------------------------------------
+    match /announcements/{announcementId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    match /examSchedules/{examId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // --- Support tickets --------------------------------------------------
+    match /supportTickets/{ticketId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isStaff();
+
+      match /responses/{responseId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn();
+        allow update, delete: if isStaff();
+      }
+    }
+
+    // --- AI chat history --------------------------------------------------
+    match /chatHistory/{entryId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Everything else is closed ----------------------------------------
     match /{document=**} {
       allow read, write: if false;
     }
   }
-} 
+}

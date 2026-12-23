@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
+import '../../services/auth_service.dart';
 import '../../services/firestore_service.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 
@@ -85,15 +86,10 @@ class _ProfilePageState extends State<ProfilePage> {
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () async {
-                        // Validate input
-                        if (_passwordController.text.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Please enter a password')),
-                          );
-                          return;
-                        }
-
-                        if (_passwordController.text.length < 6) {
+                        // The password fields are optional: leaving them empty
+                        // only updates the phone number.
+                        if (_passwordController.text.isNotEmpty &&
+                            _passwordController.text.length < 6) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
@@ -104,8 +100,9 @@ class _ProfilePageState extends State<ProfilePage> {
                           return;
                         }
 
-                        if (_passwordController.text !=
-                            _confirmPasswordController.text) {
+                        if (_passwordController.text.isNotEmpty &&
+                            _passwordController.text !=
+                                _confirmPasswordController.text) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('Passwords do not match')),
                           );
@@ -118,18 +115,30 @@ class _ProfilePageState extends State<ProfilePage> {
                         });
 
                         try {
-                          await _firestoreService.updateStudentPhoneAndPassword(
+                          await _firestoreService.updateStudentPhone(
                             studentId: widget.studentData!['id'],
                             phone: _completePhoneNumber,
-                            password: _passwordController.text,
                           );
+
+                          // Passwords are managed by Firebase Authentication:
+                          // a reset link is emailed instead of storing one.
+                          final String newPassword = _passwordController.text;
+                          if (newPassword.isNotEmpty) {
+                            await AuthService().sendPasswordReset(
+                              (widget.studentData!['email'] ?? '').toString(),
+                            );
+                          }
 
                           if (!context.mounted) return;
 
                           Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Information updated successfully'),
+                              content: Text(
+                                newPassword.isEmpty
+                                    ? 'Information updated successfully'
+                                    : 'Phone updated. Check your email for a password reset link.',
+                              ),
                             ),
                           );
                         } catch (e) {
