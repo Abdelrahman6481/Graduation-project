@@ -12,6 +12,7 @@ import '../services/online_services.dart';
 import '../services/announcements.dart';
 import '../support/support_help_desk.dart';
 import '../chat/chat_page.dart';
+import '../../widgets/notification_bell.dart';
 import 'package:intl/intl.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:percent_indicator/percent_indicator.dart';
@@ -100,12 +101,7 @@ class _HomePageState extends State<HomePage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [Image.asset('assets/cic_logo.png', height: 55)],
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications, color: Colors.black),
-            onPressed: () {},
-          ),
-        ],
+        actions: const [NotificationBell()],
       ),
       drawer: Drawer(
         child: ListView(

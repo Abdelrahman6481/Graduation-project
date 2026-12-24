@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'notification_service.dart';
+
 /// The assignment lifecycle: instructors create an assignment, students submit,
 /// instructors grade.
 ///
@@ -46,15 +48,51 @@ class AssignmentService {
     required int maxPoints,
     required bool published,
   }) async {
-    await _firestore.collection('assignments').add({
-      'courseId': courseId,
-      'title': title.trim(),
-      'description': description.trim(),
-      'dueAt': Timestamp.fromDate(dueAt),
-      'maxPoints': maxPoints,
-      'published': published,
-      'createdAt': FieldValue.serverTimestamp(),
-      'createdBy': _uid,
+    final DocumentReference<Map<String, dynamic>> reference =
+        await _firestore.collection('assignments').add({
+          'courseId': courseId,
+          'title': title.trim(),
+          'description': description.trim(),
+          'dueAt': Timestamp.fromDate(dueAt),
+          'maxPoints': maxPoints,
+          'published': published,
+          'createdAt': FieldValue.serverTimestamp(),
+          'createdBy': _uid,
+        });
+
+    // Students only see published assignments, so only those are worth a
+    // notification.
+    if (published) {
+      await _notifyAssignmentPublished(
+        assignmentId: reference.id,
+        courseId: courseId,
+        title: title.trim(),
+        dueAt: dueAt,
+      );
+    }
+  }
+
+  /// Tells the students registered in the course that a new assignment exists.
+  /// Failures are swallowed: the assignment itself was created.
+  Future<void> _notifyAssignmentPublished({
+    required String assignmentId,
+    required String courseId,
+    required String title,
+    required DateTime dueAt,
+  }) async {
+    final NotificationService notifications = NotificationService();
+    await notifications.quietly(() async {
+      final DocumentSnapshot<Map<String, dynamic>> courseDoc =
+          await _firestore.collection('courses').doc(courseId).get();
+      final String courseName =
+          (courseDoc.data()?['name'] ?? 'your course').toString();
+      return notifications.notifyAssignmentCreated(
+        assignmentId: assignmentId,
+        courseId: courseId,
+        courseName: courseName,
+        title: title,
+        dueAt: dueAt,
+      );
     });
   }
 
@@ -137,12 +175,50 @@ class AssignmentService {
     required int score,
     required String feedback,
   }) async {
-    await _firestore.collection('submissions').doc(submissionId).update({
+    final DocumentReference<Map<String, dynamic>> submissionRef =
+        _firestore.collection('submissions').doc(submissionId);
+
+    await submissionRef.update({
       'score': score,
       'feedback': feedback.trim(),
       'status': 'graded',
       'gradedAt': FieldValue.serverTimestamp(),
       'gradedBy': _uid,
+    });
+
+    final NotificationService notifications = NotificationService();
+    await notifications.quietly(() async {
+      final DocumentSnapshot<Map<String, dynamic>> submission =
+          await submissionRef.get();
+      final Map<String, dynamic> data = submission.data() ?? const {};
+      final String assignmentId = (data['assignmentId'] ?? '').toString();
+      final String courseId = (data['courseId'] ?? '').toString();
+
+      String assignmentTitle = 'Your assignment';
+      int maxPoints = 0;
+      if (assignmentId.isNotEmpty) {
+        final DocumentSnapshot<Map<String, dynamic>> assignment =
+            await _firestore.collection('assignments').doc(assignmentId).get();
+        assignmentTitle =
+            (assignment.data()?['title'] ?? assignmentTitle).toString();
+        maxPoints = (assignment.data()?['maxPoints'] as num?)?.toInt() ?? 0;
+      }
+
+      String courseName = 'your course';
+      if (courseId.isNotEmpty) {
+        final DocumentSnapshot<Map<String, dynamic>> course =
+            await _firestore.collection('courses').doc(courseId).get();
+        courseName = (course.data()?['name'] ?? courseName).toString();
+      }
+
+      return notifications.notifyAssignmentGraded(
+        submissionId: submissionId,
+        studentUid: (data['studentUid'] ?? '').toString(),
+        assignmentTitle: assignmentTitle,
+        courseName: courseName,
+        score: score,
+        maxPoints: maxPoints,
+      );
     });
   }
 }

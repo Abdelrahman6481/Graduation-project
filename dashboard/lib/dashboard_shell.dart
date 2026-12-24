@@ -7,6 +7,7 @@ import 'pages/approvals_page.dart';
 import 'pages/attendance_page.dart';
 import 'pages/courses_page.dart';
 import 'pages/exam_schedules_page.dart';
+import 'pages/import_students_page.dart';
 import 'pages/my_records_page.dart';
 import 'pages/overview_page.dart';
 import 'pages/students_page.dart';
@@ -44,6 +45,13 @@ class _DashboardShellState extends State<DashboardShell> {
 
     if (user.isAdmin) {
       tabs.add(_Tab('Students', Icons.people_outline, StudentsPage(user: user)));
+      tabs.add(
+        _Tab(
+          'Import students',
+          Icons.upload_file_outlined,
+          ImportStudentsPage(user: user),
+        ),
+      );
       tabs.add(
         _Tab(
           'Approvals',

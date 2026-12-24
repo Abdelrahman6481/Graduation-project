@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/firestore_service.dart';
+import '../../services/notification_service.dart';
+import '../../services/student_directory.dart';
 import 'package:intl/intl.dart';
 
 //! دي صفحة الأدمن اللي بيوافق فيها على نتايج الطلبة ويقدر ينشرها
@@ -104,6 +106,15 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
   //! دي الفنكشن اللي بتنشر نتيجة واحدة للطالب
   Future<void> _publishResult(String resultId) async {
     try {
+      // Read it first: the notification needs the grade and the course, and the
+      // update below does not change them.
+      final DocumentSnapshot<Map<String, dynamic>> resultDoc =
+          await FirebaseFirestore.instance
+              .collection('studentResults')
+              .doc(resultId)
+              .get();
+      final Map<String, dynamic> resultData = resultDoc.data() ?? const {};
+
       await FirebaseFirestore.instance
           .collection('studentResults')
           .doc(resultId)
@@ -112,6 +123,25 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
             'publishedAt': FieldValue.serverTimestamp(),
             'updatedAt': FieldValue.serverTimestamp(),
           });
+
+      // Tell the student. A failed notification never undoes the publish.
+      final NotificationService notifications = NotificationService();
+      await notifications.quietly(() async {
+        String? studentUid = (resultData['studentUid'] ?? '').toString();
+        if (studentUid.isEmpty) {
+          studentUid = await StudentDirectory.uidFor(
+            resultData['studentId'] ?? '',
+          );
+        }
+        return notifications.notifyResultPublished(
+          resultId: resultId,
+          studentUid: studentUid,
+          courseName: (resultData['courseName'] ?? '').toString(),
+          courseCode: (resultData['courseCode'] ?? '').toString(),
+          letterGrade: (resultData['letterGrade'] ?? '').toString(),
+          totalGrade: (resultData['totalGrade'] as num?) ?? 0,
+        );
+      });
 
       //! هنحدث القايمة عشان نشوف التغييرات
       await _loadResults();
