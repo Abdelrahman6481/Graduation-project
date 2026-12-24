@@ -30,6 +30,7 @@
   "course": "Course",
   "courses": "Courses",
   "createACourseBeforeSchedulingAnExam": "Create a course before scheduling an exam.",
+  "dashboardSetupBody": "The dashboard needs its own Firebase Web App registration before it can sign anyone in.",
   "dashboardStaffAndStudentsSignInWithThe": "Dashboard - staff and students sign in with the same account as the app.",
   "dateYYYYMMDD": "Date (YYYY-MM-DD)",
   "delete": "Delete",
@@ -73,10 +74,12 @@
   "publish": "Publish",
   "publishThisResult": "Publish this result?",
   "publishingHereIsTheSameActionAsApproving": "Publishing here is the same action as approving in the mobile app.",
+  "registerFirstHint": "You are not registered in any course yet. Register for a course first, then come back here.",
   "registrations": "Registrations",
   "reload": "Reload",
   "replySent": "Reply sent",
   "replyToTheStudent": "Reply to the student",
+  "resourcesAccessBody": "You can access these resources through your university account. Login with your student ID and password to browse the full collection.",
   "resultPublished": "Result published",
   "resultsWaitingForApproval": "Results waiting for approval",
   "room": "Room",
@@ -109,9 +112,6 @@
   "validationEnterPassword": "Please enter your password",
   "validationEnterValidEmail": "Please enter a valid email",
   "yourAccountHasBeenBannedPleaseContactAdmin": "Your account has been banned. Please contact admin.",
-  "dashboardSetupBody": "The dashboard needs its own Firebase Web App registration before it can sign anyone in.",
-  "resourcesAccessBody": "You can access these resources through your university account. Login with your student ID and password to browse the full collection.",
-  "registerFirstHint": "You are not registered in any course yet. Register for a course first, then come back here.",
   "@authResetSent": {
     "placeholders": {
       "email": {

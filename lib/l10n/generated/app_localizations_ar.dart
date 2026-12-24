@@ -12,6 +12,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutThisService => 'عن الخدمة دي';
 
   @override
+  String get absent => 'غايب';
+
+  @override
   String get academicDegreeEGPhDProfessor =>
       'الدرجة العلمية (مثال: دكتوراه، أستاذ)';
 
@@ -180,6 +183,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attendanceData => 'بيانات الحضور';
 
   @override
+  String get attendanceFor => 'حضور';
+
+  @override
   String get attendanceOverview => 'ملخص الحضور';
 
   @override
@@ -276,6 +282,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get close => 'إغلاق';
+
+  @override
+  String get codeLabel => 'الكود';
 
   @override
   String get collegeName => 'اسم الكلية';
@@ -387,6 +396,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'لوحة التحكم - الدكاترة والطلبة بيدخلوا بنفس حساب التطبيق.';
 
   @override
+  String get dateLabel => 'التاريخ';
+
+  @override
   String get dateYYYYMMDD => 'التاريخ (سنة-شهر-يوم)';
 
   @override
@@ -430,6 +442,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get durationEG2Hours => 'المدة (مثال: ساعتين)';
+
+  @override
+  String get durationLabel => 'المدة';
 
   @override
   String get edit => 'تعديل';
@@ -627,6 +642,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get locatedInBuildingAGroundFloor => 'في مبنى A، الدور الأرضي';
+
+  @override
+  String get locationLabel => 'المكان';
 
   @override
   String get login => 'تسجيل الدخول';
@@ -929,6 +947,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pendingGradeSubmissions => 'درجات مستنية الإرسال';
 
   @override
+  String get pendingResults => 'نتيجة مستنية';
+
+  @override
   String get personalInformation => 'البيانات الشخصية';
 
   @override
@@ -964,6 +985,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prerequisites => 'المتطلبات السابقة';
+
+  @override
+  String get present => 'حاضر';
 
   @override
   String get priority => 'الأولوية';

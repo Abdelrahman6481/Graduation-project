@@ -864,7 +864,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                 Icons.admin_panel_settings,
                 color: Colors.red,
               ),
-              title: Text('ID: ${widget.admin['id'] ?? ''}'),
+              title: Text('${context.l10n.id}: ${widget.admin['id'] ?? ''}'),
               subtitle: Text('Email: ${widget.admin['email'] ?? ''}'),
             ),
           ),
@@ -1213,7 +1213,7 @@ class _AdminHomePageState extends State<AdminHomePage>
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('ID: ${student['id']}'),
+                  Text('${context.l10n.id}: ${student['id']}'),
                   Text('Email: ${student['email']}'),
                   Text('Major: ${student['major']}'),
                 ],
@@ -1312,9 +1312,9 @@ class _AdminHomePageState extends State<AdminHomePage>
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Code: ${course['code']}'),
-                  Text('Credits: ${course['credits']}'),
-                  Text('Instructor: ${course['instructor']}'),
+                  Text('${context.l10n.codeLabel}: ${course['code']}'),
+                  Text('${context.l10n.credits}: ${course['credits']}'),
+                  Text('${context.l10n.instructor}: ${course['instructor']}'),
                 ],
               ),
               trailing: Row(
@@ -1349,7 +1349,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                         dense: true,
                         leading: const Icon(Icons.calendar_today),
                         title: Text('${lecture['day']} - ${lecture['time']}'),
-                        subtitle: Text('Room: ${lecture['room']}'),
+                        subtitle: Text('${context.l10n.room}: ${lecture['room']}'),
                       );
                     },
                   ),
@@ -1869,11 +1869,11 @@ class _AdminHomePageState extends State<AdminHomePage>
                   style: const TextStyle(fontSize: 16),
                 ),
                 Text(
-                  'Credits: ${course['credits'] ?? '0'}',
+                  '${context.l10n.credits}: ${course['credits'] ?? '0'}',
                   style: const TextStyle(fontSize: 16),
                 ),
                 Text(
-                  'Instructor: ${course['instructor'] ?? 'No Instructor'}',
+                  '${context.l10n.instructor}: ${course['instructor'] ?? 'No Instructor'}',
                   style: const TextStyle(fontSize: 16),
                 ),
                 const SizedBox(height: 8),
@@ -2592,7 +2592,7 @@ class _AdminHomePageState extends State<AdminHomePage>
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('ID: ${instructor['id']}'),
+                  Text('${context.l10n.id}: ${instructor['id']}'),
                   Text(
                     'Degree: ${instructor['academicDegree'] ?? 'Not specified'}',
                   ),
@@ -2616,7 +2616,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                               'Phone: ${instructor['phone'] ?? 'Not provided'}',
                             ),
                             Text(
-                              'Address: ${instructor['address'] ?? 'Not provided'}',
+                              '${context.l10n.address}: ${instructor['address'] ?? 'Not provided'}',
                             ),
                           ],
                         ),
@@ -2665,7 +2665,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                                       courseData['name'] ?? 'Unknown course',
                                     ),
                                     subtitle: Text(
-                                      'Code: ${courseData['code'] ?? 'No code'}',
+                                      '${context.l10n.codeLabel}: ${courseData['code'] ?? 'No code'}',
                                     ),
                                   );
                                 }).toList(),
@@ -2851,7 +2851,7 @@ class _AdminHomePageState extends State<AdminHomePage>
               ..._courses.map((course) {
                 return CheckboxListTile(
                   title: Text(course['name'] ?? 'Unknown course'),
-                  subtitle: Text('Code: ${course['code']}'),
+                  subtitle: Text('${context.l10n.codeLabel}: ${course['code']}'),
                   value: _selectedCourseIds.contains(course['id'].toString()),
                   onChanged: (bool? value) {
                     setState(() {
@@ -3067,7 +3067,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                       children: [
                         Text('Submitted by: $instructorName'),
                         Text(
-                          'Date: ${DateFormat('MMM d, yyyy - h:mm a').format(submissionDate)}',
+                          '${context.l10n.dateLabel}: ${DateFormat('MMM d, yyyy - h:mm a').format(submissionDate)}',
                           style: TextStyle(
                             fontSize: 12,
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -3368,7 +3368,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                       children: [
                         Text('Email: ${admin['email'] ?? 'No email'}'),
                         Text('Phone: ${admin['phone'] ?? 'No phone'}'),
-                        Text('Address: ${admin['address'] ?? 'No address'}'),
+                        Text('${context.l10n.address}: ${admin['address'] ?? 'No address'}'),
                         if (admin['lastLogin'] != null)
                           Text(
                             'Last Login: ${DateFormat('yyyy-MM-dd HH:mm').format((admin['lastLogin'] as Timestamp).toDate())}',

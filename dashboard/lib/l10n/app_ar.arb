@@ -30,6 +30,7 @@
   "course": "المادة",
   "courses": "المواد",
   "createACourseBeforeSchedulingAnExam": "اعمل مادة الأول قبل ما تجدول امتحان.",
+  "dashboardSetupBody": "لوحة التحكم محتاجة تسجيل Firebase Web App خاص بيها قبل ما تقدر تدخل أي حد.",
   "dashboardStaffAndStudentsSignInWithThe": "لوحة التحكم - الدكاترة والطلبة بيدخلوا بنفس حساب التطبيق.",
   "dateYYYYMMDD": "التاريخ (سنة-شهر-يوم)",
   "delete": "حذف",
@@ -73,10 +74,12 @@
   "publish": "نشر",
   "publishThisResult": "تنشر النتيجة دي؟",
   "publishingHereIsTheSameActionAsApproving": "النشر من هنا زي الموافقة من الموبايل بالظبط.",
+  "registerFirstHint": "انت لسه مسجلش في أي مادة. سجل في مادة الأول وارجع هنا.",
   "registrations": "التسجيلات",
   "reload": "إعادة تحميل",
   "replySent": "الرد اتبعت",
   "replyToTheStudent": "الرد على الطالب",
+  "resourcesAccessBody": "تقدر توصل للمصادر دي من خلال حسابك الجامعي. سجل دخول برقمك الجامعي وكلمة المرور عشان تتصفح المكتبة كاملة.",
   "resultPublished": "النتيجة اتنشرت",
   "resultsWaitingForApproval": "نتائج مستنية الموافقة",
   "room": "القاعة",
@@ -109,9 +112,6 @@
   "validationEnterPassword": "اكتب كلمة المرور",
   "validationEnterValidEmail": "اكتب بريد إلكتروني صحيح",
   "yourAccountHasBeenBannedPleaseContactAdmin": "حسابك اتحظر. كلم الأدمن.",
-  "dashboardSetupBody": "لوحة التحكم محتاجة تسجيل Firebase Web App خاص بيها قبل ما تقدر تدخل أي حد.",
-  "resourcesAccessBody": "تقدر توصل للمصادر دي من خلال حسابك الجامعي. سجل دخول برقمك الجامعي وكلمة المرور عشان تتصفح المكتبة كاملة.",
-  "registerFirstHint": "انت لسه مسجلش في أي مادة. سجل في مادة الأول وارجع هنا.",
   "@authResetSent": {
     "placeholders": {
       "email": {

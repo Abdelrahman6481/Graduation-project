@@ -328,7 +328,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
               ),
               const SizedBox(height: 8),
               Text(
-                'Category: ${ticket['category'] ?? 'General'}',
+                '${context.l10n.category}: ${ticket['category'] ?? 'General'}',
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 4),
@@ -344,7 +344,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                   Icon(Icons.numbers, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   const SizedBox(width: 4),
                   Text(
-                    'ID: ${ticket['userId'] ?? 'N/A'}',
+                    '${context.l10n.id}: ${ticket['userId'] ?? 'N/A'}',
                     style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
@@ -557,7 +557,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                   ),
                   const SizedBox(height: 4),
                   Text('Name: ${ticket['userName'] ?? 'Unknown'}'),
-                  Text('ID: ${ticket['userId'] ?? 'N/A'}'),
+                  Text('${context.l10n.id}: ${ticket['userId'] ?? 'N/A'}'),
                   const SizedBox(height: 16),
                   Text(context.l10n.updateStatus,
                     style: TextStyle(fontWeight: FontWeight.bold),

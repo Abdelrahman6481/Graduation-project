@@ -101,6 +101,12 @@ abstract class AppLocalizations {
   /// **'About this service'**
   String get aboutThisService;
 
+  /// No description provided for @absent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get absent;
+
   /// No description provided for @academicDegreeEGPhDProfessor.
   ///
   /// In en, this message translates to:
@@ -425,6 +431,12 @@ abstract class AppLocalizations {
   /// **'Attendance Data'**
   String get attendanceData;
 
+  /// No description provided for @attendanceFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance for'**
+  String get attendanceFor;
+
   /// No description provided for @attendanceOverview.
   ///
   /// In en, this message translates to:
@@ -610,6 +622,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get codeLabel;
 
   /// No description provided for @collegeName.
   ///
@@ -821,6 +839,12 @@ abstract class AppLocalizations {
   /// **'Dashboard - staff and students sign in with the same account as the app.'**
   String get dashboardStaffAndStudentsSignInWithThe;
 
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
+
   /// No description provided for @dateYYYYMMDD.
   ///
   /// In en, this message translates to:
@@ -910,6 +934,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Duration (e.g. 2 hours)'**
   String get durationEG2Hours;
+
+  /// No description provided for @durationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get durationLabel;
 
   /// No description provided for @edit.
   ///
@@ -1294,6 +1324,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Located in Building A, Ground Floor'**
   String get locatedInBuildingAGroundFloor;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationLabel;
 
   /// No description provided for @login.
   ///
@@ -1871,6 +1907,12 @@ abstract class AppLocalizations {
   /// **'Pending Grade Submissions'**
   String get pendingGradeSubmissions;
 
+  /// No description provided for @pendingResults.
+  ///
+  /// In en, this message translates to:
+  /// **'pending results'**
+  String get pendingResults;
+
   /// No description provided for @personalInformation.
   ///
   /// In en, this message translates to:
@@ -1942,6 +1984,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prerequisites'**
   String get prerequisites;
+
+  /// No description provided for @present.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get present;
 
   /// No description provided for @priority.
   ///

@@ -110,6 +110,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create a course before scheduling an exam.';
 
   @override
+  String get dashboardSetupBody =>
+      'The dashboard needs its own Firebase Web App registration before it can sign anyone in.';
+
+  @override
   String get dashboardStaffAndStudentsSignInWithThe =>
       'Dashboard - staff and students sign in with the same account as the app.';
 
@@ -245,6 +249,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Publishing here is the same action as approving in the mobile app.';
 
   @override
+  String get registerFirstHint =>
+      'You are not registered in any course yet. Register for a course first, then come back here.';
+
+  @override
   String get registrations => 'Registrations';
 
   @override
@@ -255,6 +263,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replyToTheStudent => 'Reply to the student';
+
+  @override
+  String get resourcesAccessBody =>
+      'You can access these resources through your university account. Login with your student ID and password to browse the full collection.';
 
   @override
   String get resultPublished => 'Result published';
@@ -354,16 +366,4 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get yourAccountHasBeenBannedPleaseContactAdmin =>
       'Your account has been banned. Please contact admin.';
-
-  @override
-  String get dashboardSetupBody =>
-      'The dashboard needs its own Firebase Web App registration before it can sign anyone in.';
-
-  @override
-  String get resourcesAccessBody =>
-      'You can access these resources through your university account. Login with your student ID and password to browse the full collection.';
-
-  @override
-  String get registerFirstHint =>
-      'You are not registered in any course yet. Register for a course first, then come back here.';
 }

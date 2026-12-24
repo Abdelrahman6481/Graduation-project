@@ -12,6 +12,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutThisService => 'About this service';
 
   @override
+  String get absent => 'Absent';
+
+  @override
   String get academicDegreeEGPhDProfessor =>
       'Academic Degree (e.g., Ph.D., Professor)';
 
@@ -184,6 +187,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceData => 'Attendance Data';
 
   @override
+  String get attendanceFor => 'Attendance for';
+
+  @override
   String get attendanceOverview => 'Attendance Overview';
 
   @override
@@ -286,6 +292,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get close => 'Close';
+
+  @override
+  String get codeLabel => 'Code';
 
   @override
   String get collegeName => 'College Name';
@@ -398,6 +407,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Dashboard - staff and students sign in with the same account as the app.';
 
   @override
+  String get dateLabel => 'Date';
+
+  @override
   String get dateYYYYMMDD => 'Date (YYYY-MM-DD)';
 
   @override
@@ -441,6 +453,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get durationEG2Hours => 'Duration (e.g. 2 hours)';
+
+  @override
+  String get durationLabel => 'Duration';
 
   @override
   String get edit => 'Edit';
@@ -644,6 +659,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locatedInBuildingAGroundFloor =>
       'Located in Building A, Ground Floor';
+
+  @override
+  String get locationLabel => 'Location';
 
   @override
   String get login => 'Login';
@@ -948,6 +966,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pendingGradeSubmissions => 'Pending Grade Submissions';
 
   @override
+  String get pendingResults => 'pending results';
+
+  @override
   String get personalInformation => 'Personal Information';
 
   @override
@@ -986,6 +1007,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prerequisites => 'Prerequisites';
+
+  @override
+  String get present => 'Present';
 
   @override
   String get priority => 'Priority';

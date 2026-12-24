@@ -636,7 +636,7 @@ class _ResultsPageState extends State<ResultsPage>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Credits: ${result['credits']}',
+                  '${context.l10n.credits}: ${result['credits']}',
                   style: const TextStyle(fontSize: 14),
                 ),
                 Text(
@@ -758,7 +758,7 @@ class _ResultsPageState extends State<ResultsPage>
                   'Total Score: ${result['totalGrade']?.toStringAsFixed(1) ?? "N/A"}',
                 ),
                 const SizedBox(height: 8),
-                Text('Credits: ${result['credits']}'),
+                Text('${context.l10n.credits}: ${result['credits']}'),
                 const SizedBox(height: 8),
                 Text('Status: ${result['status']}'),
                 if (publishDate.isNotEmpty) ...[
@@ -774,7 +774,7 @@ class _ResultsPageState extends State<ResultsPage>
                     result['instructorName'].toString().isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'Instructor: ${result['instructorName']}',
+                    '${context.l10n.instructor}: ${result['instructorName']}',
                     style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],

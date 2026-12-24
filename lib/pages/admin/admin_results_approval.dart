@@ -258,7 +258,7 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
           margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
           child: ExpansionTile(
             title: Text('$courseName ($courseCode)'),
-            subtitle: Text('${courseResults.length} pending results'),
+            subtitle: Text('${courseResults.length} ${context.l10n.pendingResults}'),
             trailing: ElevatedButton(
               onPressed: () => _publishAllResultsForCourse(courseId),
               style: ElevatedButton.styleFrom(

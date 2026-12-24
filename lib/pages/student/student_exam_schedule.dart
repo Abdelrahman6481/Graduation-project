@@ -91,7 +91,7 @@ class _StudentExamSchedulePageState extends State<StudentExamSchedulePage> {
                               children: [
                                 const Icon(Icons.calendar_today, size: 16),
                                 const SizedBox(width: 8),
-                                Text('Date: ${schedule['date']}'),
+                                Text('${context.l10n.dateLabel}: ${schedule['date']}'),
                               ],
                             ),
                             const SizedBox(height: 4),
@@ -99,7 +99,7 @@ class _StudentExamSchedulePageState extends State<StudentExamSchedulePage> {
                               children: [
                                 const Icon(Icons.access_time, size: 16),
                                 const SizedBox(width: 8),
-                                Text('Time: ${schedule['time']}'),
+                                Text('${context.l10n.time}: ${schedule['time']}'),
                               ],
                             ),
                             const SizedBox(height: 4),
@@ -107,7 +107,7 @@ class _StudentExamSchedulePageState extends State<StudentExamSchedulePage> {
                               children: [
                                 const Icon(Icons.location_on, size: 16),
                                 const SizedBox(width: 8),
-                                Text('Location: ${schedule['location']}'),
+                                Text('${context.l10n.locationLabel}: ${schedule['location']}'),
                               ],
                             ),
                             const SizedBox(height: 4),
@@ -115,7 +115,7 @@ class _StudentExamSchedulePageState extends State<StudentExamSchedulePage> {
                               children: [
                                 const Icon(Icons.timer, size: 16),
                                 const SizedBox(width: 8),
-                                Text('Duration: ${schedule['duration']}'),
+                                Text('${context.l10n.durationLabel}: ${schedule['duration']}'),
                               ],
                             ),
                           ],

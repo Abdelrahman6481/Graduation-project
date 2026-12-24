@@ -275,6 +275,12 @@ abstract class AppLocalizations {
   /// **'Create a course before scheduling an exam.'**
   String get createACourseBeforeSchedulingAnExam;
 
+  /// No description provided for @dashboardSetupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The dashboard needs its own Firebase Web App registration before it can sign anyone in.'**
+  String get dashboardSetupBody;
+
   /// No description provided for @dashboardStaffAndStudentsSignInWithThe.
   ///
   /// In en, this message translates to:
@@ -533,6 +539,12 @@ abstract class AppLocalizations {
   /// **'Publishing here is the same action as approving in the mobile app.'**
   String get publishingHereIsTheSameActionAsApproving;
 
+  /// No description provided for @registerFirstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not registered in any course yet. Register for a course first, then come back here.'**
+  String get registerFirstHint;
+
   /// No description provided for @registrations.
   ///
   /// In en, this message translates to:
@@ -556,6 +568,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reply to the student'**
   String get replyToTheStudent;
+
+  /// No description provided for @resourcesAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can access these resources through your university account. Login with your student ID and password to browse the full collection.'**
+  String get resourcesAccessBody;
 
   /// No description provided for @resultPublished.
   ///
@@ -748,24 +766,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account has been banned. Please contact admin.'**
   String get yourAccountHasBeenBannedPleaseContactAdmin;
-
-  /// No description provided for @dashboardSetupBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The dashboard needs its own Firebase Web App registration before it can sign anyone in.'**
-  String get dashboardSetupBody;
-
-  /// No description provided for @resourcesAccessBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You can access these resources through your university account. Login with your student ID and password to browse the full collection.'**
-  String get resourcesAccessBody;
-
-  /// No description provided for @registerFirstHint.
-  ///
-  /// In en, this message translates to:
-  /// **'You are not registered in any course yet. Register for a course first, then come back here.'**
-  String get registerFirstHint;
 }
 
 class _AppLocalizationsDelegate

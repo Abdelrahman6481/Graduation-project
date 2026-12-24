@@ -592,7 +592,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(lecture['courseCode']),
-                                Text('Room: ${lecture['room']}'),
+                                Text('${context.l10n.room}: ${lecture['room']}'),
                               ],
                             ),
                             isThreeLine: true,
@@ -709,7 +709,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Code: ${course['code']} • Credits: ${course['credits']}',
+                    '${context.l10n.codeLabel}: ${course['code']} • Credits: ${course['credits']}',
                     style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
                   ),
                 ],
@@ -927,7 +927,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                'Attendance for ${course['name']}',
+                                '${context.l10n.attendanceFor} ${course['name']}',
                                 style: TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
@@ -1341,13 +1341,13 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                     Row(
                       children: [
                         Chip(
-                          label: Text('$presentStudents Present'),
+                          label: Text('$presentStudents ${context.l10n.present}'),
                           backgroundColor: Colors.green.shade100,
                           labelStyle: const TextStyle(fontSize: 12),
                         ),
                         const SizedBox(width: 8),
                         Chip(
-                          label: Text('$absentStudents Absent'),
+                          label: Text('$absentStudents ${context.l10n.absent}'),
                           backgroundColor: AppTheme.softSurface(context),
                           labelStyle: const TextStyle(fontSize: 12),
                         ),
@@ -1515,7 +1515,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Date: ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
+                      '${context.l10n.dateLabel}: ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),

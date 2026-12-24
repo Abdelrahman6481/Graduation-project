@@ -104,6 +104,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'اعمل مادة الأول قبل ما تجدول امتحان.';
 
   @override
+  String get dashboardSetupBody =>
+      'لوحة التحكم محتاجة تسجيل Firebase Web App خاص بيها قبل ما تقدر تدخل أي حد.';
+
+  @override
   String get dashboardStaffAndStudentsSignInWithThe =>
       'لوحة التحكم - الدكاترة والطلبة بيدخلوا بنفس حساب التطبيق.';
 
@@ -239,6 +243,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'النشر من هنا زي الموافقة من الموبايل بالظبط.';
 
   @override
+  String get registerFirstHint =>
+      'انت لسه مسجلش في أي مادة. سجل في مادة الأول وارجع هنا.';
+
+  @override
   String get registrations => 'التسجيلات';
 
   @override
@@ -249,6 +257,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get replyToTheStudent => 'الرد على الطالب';
+
+  @override
+  String get resourcesAccessBody =>
+      'تقدر توصل للمصادر دي من خلال حسابك الجامعي. سجل دخول برقمك الجامعي وكلمة المرور عشان تتصفح المكتبة كاملة.';
 
   @override
   String get resultPublished => 'النتيجة اتنشرت';
@@ -348,16 +360,4 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get yourAccountHasBeenBannedPleaseContactAdmin =>
       'حسابك اتحظر. كلم الأدمن.';
-
-  @override
-  String get dashboardSetupBody =>
-      'لوحة التحكم محتاجة تسجيل Firebase Web App خاص بيها قبل ما تقدر تدخل أي حد.';
-
-  @override
-  String get resourcesAccessBody =>
-      'تقدر توصل للمصادر دي من خلال حسابك الجامعي. سجل دخول برقمك الجامعي وكلمة المرور عشان تتصفح المكتبة كاملة.';
-
-  @override
-  String get registerFirstHint =>
-      'انت لسه مسجلش في أي مادة. سجل في مادة الأول وارجع هنا.';
 }

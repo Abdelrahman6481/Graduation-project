@@ -322,7 +322,7 @@ class HomeContent extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(15),
                                       ),
                                       child: Text(
-                                        'ID: ${studentData?['id'] ?? 'N/A'}',
+                                        '${context.l10n.id}: ${studentData?['id'] ?? 'N/A'}',
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 12,
