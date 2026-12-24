@@ -48,7 +48,9 @@ Recipients are resolved from data the app already has:
 - everyone: `studentUids` (the id -> uid index).
 
 A student with no `studentUids` entry is skipped. That only affects accounts
-created before the migration script ran.
+created before the migration script ran, or before the admin's "Add Student"
+form started writing the index (it does now: `StudentDirectory.writeIndex`, the
+same document shape the import and the migration script write).
 
 ### Reading it
 
@@ -144,7 +146,10 @@ uses "forgot password" in the app.
 - An account that is created but whose profile write fails is reported with its
   uid so it can be fixed by hand; the import does not delete the account.
 - The import creates students only. Instructors and admins still go through the
-  app's forms.
+  app's forms. Those two forms have no id -> uid index of their own: an admin's
+  profile id *is* their uid, and nothing in the app or the rules reads an
+  instructor id -> uid mapping, so there is nothing to write yet. If instructor
+  notifications are added later, `instructorUids/{id}` is the missing piece.
 
 ## Deploying
 

@@ -161,6 +161,7 @@ class FirestoreService {
     required String collegeName,
     required String major,
     required double gpa,
+    String? uid,
   }) async {
     try {
       // Check if student with this ID already exists
@@ -186,6 +187,17 @@ class FirestoreService {
 
       // Save to Firestore
       await createStudent(newStudent);
+
+      // Record which account owns this student, so staff screens can stamp
+      // studentUid on the records they write and the student can read them.
+      if (uid != null && uid.trim().isNotEmpty) {
+        await StudentDirectory.writeIndex(
+          studentId: id,
+          uid: uid,
+          name: name,
+        );
+      }
+
       print('New student added successfully with ID: $id');
     } catch (e) {
       print('Error adding new student: $e');
@@ -1005,6 +1017,7 @@ class FirestoreService {
     required String collegeName,
     required String major,
     required double gpa,
+    String? uid,
   }) async {
     try {
       // Check if student with this ID already exists
@@ -1031,6 +1044,11 @@ class FirestoreService {
 
       // Save to Firestore
       await _firestore.collection('students').doc(id).set(newStudent);
+
+      if (uid != null && uid.trim().isNotEmpty) {
+        await StudentDirectory.writeIndex(studentId: id, uid: uid, name: name);
+      }
+
       print('New student added successfully with ID: $id');
     } catch (e) {
       print('Error adding new student: $e');

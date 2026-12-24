@@ -18,6 +18,45 @@ class StudentDirectory {
   /// The uid of the signed-in student, for documents a student writes.
   static String? get currentStudentUid => currentUid;
 
+  /// The document written to `studentUids/{studentId}`.
+  ///
+  /// Same shape the migration script (`tool/migrate_to_firebase_auth.js`)
+  /// writes, so the app and the script agree on what the index holds.
+  static Map<String, dynamic> indexDocument({
+    required String uid,
+    required String name,
+  }) {
+    return {
+      'uid': uid,
+      'name': name,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+  }
+
+  /// Records which Auth uid owns [studentId].
+  ///
+  /// Every place that creates a student has to call this: staff screens stamp
+  /// `studentUid` on the documents they write with [uidFor], and the rules only
+  /// let a student read a document whose `studentUid` is their own. A student
+  /// without an index entry therefore cannot see their attendance, results or
+  /// notifications. The cache is updated too, so the rest of the session sees
+  /// the new mapping immediately.
+  static Future<void> writeIndex({
+    required dynamic studentId,
+    required String uid,
+    required String name,
+  }) async {
+    final String key = studentId.toString().trim();
+    final String trimmedUid = uid.trim();
+    if (key.isEmpty || trimmedUid.isEmpty) return;
+
+    await FirebaseFirestore.instance
+        .collection('studentUids')
+        .doc(key)
+        .set(indexDocument(uid: trimmedUid, name: name));
+    _cache[key] = trimmedUid;
+  }
+
   /// Looks up the uid that owns [studentId]. Cached for the session.
   static Future<String?> uidFor(dynamic studentId) async {
     final String key = studentId.toString();

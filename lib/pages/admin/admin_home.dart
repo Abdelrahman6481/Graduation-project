@@ -487,7 +487,7 @@ class _AdminHomePageState extends State<AdminHomePage>
 
       // Create the sign-in account first (runs on a throwaway Firebase app,
       // so the admin stays signed in).
-      await AccountService().createAccount(
+      final ProvisionedAccount account = await AccountService().createAccount(
         role: 'student',
         profileId: studentId.toString(),
         name: _nameController.text,
@@ -498,6 +498,7 @@ class _AdminHomePageState extends State<AdminHomePage>
       final firestoreService = FirestoreService();
       await firestoreService.addNewStudent(
         id: studentId,
+        uid: account.uid,
         name: _nameController.text,
         email: _emailController.text.trim(),
         phone:
