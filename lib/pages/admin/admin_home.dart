@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 // استيراد firestore_models.dart تم إزالته لأنه غير مستخدم
 import 'admin_support_tickets.dart';
 import 'admin_finance.dart';
+import 'admin_registrations.dart';
 import 'admin_exam_schedule.dart';
 
 class AdminHomePage extends StatefulWidget {
@@ -789,6 +790,7 @@ class _AdminHomePageState extends State<AdminHomePage>
             Tab(text: 'Announcements', icon: Icon(Icons.announcement)),
             Tab(text: 'Instructors', icon: Icon(Icons.school)),
             Tab(text: 'Support Tickets', icon: Icon(Icons.support)),
+            Tab(text: 'Registrations', icon: Icon(Icons.how_to_reg)),
             Tab(text: 'Finance', icon: Icon(Icons.payments_outlined)),
             Tab(text: 'Pending Grades', icon: Icon(Icons.pending_actions)),
             Tab(text: 'Exam Schedule', icon: Icon(Icons.calendar_today)),
@@ -820,16 +822,19 @@ class _AdminHomePageState extends State<AdminHomePage>
           // Tab 7: Support Tickets
           const AdminSupportTicketsPage(),
 
-          // Tab 8: Finance
+          // Tab 8: Registrations waiting for approval
+          const AdminRegistrationsPage(),
+
+          // Tab 9: Finance
           _buildFinanceTab(),
 
-          // Tab 9: Pending Grades
+          // Tab 10: Pending Grades
           _buildPendingGradesTab(),
 
-          // Tab 10: Exam Schedule
+          // Tab 11: Exam Schedule
           const AdminExamSchedulePage(),
 
-          // Tab 11: Admins
+          // Tab 12: Admins
           _buildAdminsTab(),
         ],
       ),

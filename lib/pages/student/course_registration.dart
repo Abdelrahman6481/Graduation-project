@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../../services/course_membership.dart';
 import '../../services/student_directory.dart';
 import 'package:flutter/foundation.dart';
 
@@ -708,38 +707,33 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                   isEqualTo: StudentDirectory.currentUid ?? '',
                 )
                 .where('courseId', isEqualTo: courseId)
-                .where('status', isEqualTo: 'active')
                 .get();
 
-        if (existingRegistration.docs.isEmpty) {
+        // A course that is already approved, or already waiting for approval,
+        // does not need a second request.
+        final bool alreadyRegistered = existingRegistration.docs.any((doc) {
+          final String status = (doc.data()['status'] ?? '').toString();
+          return status == 'active' || status == 'pending';
+        });
+
+        if (!alreadyRegistered) {
           final String? uid = StudentDirectory.currentUid;
           if (uid == null) {
             throw Exception('You must be signed in to register for courses.');
           }
-          // The registration and the course membership go in one batch. The
-          // rules check membership before they hand out a course's modules,
-          // materials and assignments, so the two must never disagree.
-          final batch = FirebaseFirestore.instance.batch();
-          batch.set(
-            FirebaseFirestore.instance.collection('courseRegistrations').doc(),
-            {
-              'studentId': int.tryParse(studentId) ?? studentId,
-              'studentUid': uid,
-              'courseId': courseId,
-              'registrationDate': FieldValue.serverTimestamp(),
-              'status': 'active',
-              'sectionId': course['selectedSlot']['id'],
-            },
-          );
-          batch.set(
-            CourseMembership.reference(courseId.toString(), uid),
-            CourseMembership.document(
-              courseId: courseId.toString(),
-              uid: uid,
-              studentId: studentId,
-            ),
-          );
-          await batch.commit();
+          // The request is written as pending. The administration approves it,
+          // and the approval is what writes the course membership the rules
+          // check before the course content becomes readable.
+          await FirebaseFirestore.instance
+              .collection('courseRegistrations')
+              .add({
+                'studentId': int.tryParse(studentId) ?? studentId,
+                'studentUid': uid,
+                'courseId': courseId,
+                'registrationDate': FieldValue.serverTimestamp(),
+                'status': 'pending',
+                'sectionId': course['selectedSlot']['id'],
+              });
         }
       }
 
@@ -751,7 +745,7 @@ class _CourseRegistrationState extends State<CourseRegistration> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Courses registered successfully! They will now appear in your schedule.',
+              'Registration submitted. Each course stays pending until the administration approves it.',
             ),
             backgroundColor: Colors.green,
             duration: Duration(seconds: 3),

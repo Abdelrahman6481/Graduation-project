@@ -26,17 +26,19 @@ rules_version = '2';
 // tool/migrate_to_firebase_auth.js memberships backfills the courses that were
 // registered before this existed.
 //
-// Still open, and deliberately not faked here:
-//   * Cloud Storage cannot read Firestore, so storage.rules does not check
-//     membership: any signed-in user who knows a file path can still download
-//     it. See the note in storage.rules.
-//   * courseRegistrations is created by the student's own app after it checks
-//     prerequisites, the GPA course limit and the payment status. Those checks
-//     live in the client, so a crafted request can skip them. Verifying them
-//     needs a Cloud Function (they are queries, which rules cannot evaluate).
-//   * A student's payment update is a self-declared "I paid". The rules keep it
-//     to the three payment fields, but only a server-side payment or an admin
-//     confirmation can make it trustworthy.
+// Two decisions this file now enforces without any Cloud Functions:
+//   * A student's registration is `pending` and a student's payment claim is
+//     `pending`; only staff move either to `active` / `paid`. The membership is
+//     written by staff at approval, so it means "approved", not "asked".
+//   * Course files are not served from this project's Storage any more:
+//     materials carry a link (Drive or any URL). storage.rules keeps the bucket
+//     for staff uploads only. See the note in storage.rules.
+//
+// Still open:
+//   * Prerequisites and the GPA course limit are checked in the student's app
+//     before it writes a `pending` registration. A crafted request can skip
+//     them, but the registration still waits for a person to approve it, so the
+//     approval is the real gate.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -138,15 +140,12 @@ service cloud.firestore {
     }
 
     // --- Course membership ------------------------------------------------
-    // One document per student per course, written with the registration. A
-    // student may write their own, exactly as they may write their own
-    // registration; the same client-side checks (prerequisites, the GPA limit)
-    // still apply, and verifying them needs a Cloud Function.
+    // One document per student per course, written by staff when they approve
+    // the student's registration. A student cannot write it: that is what makes
+    // the membership mean "approved" rather than "asked".
     match /courseMembers/{courseId}/students/{uid} {
       allow read: if isStaff() || (isSignedIn() && uid == request.auth.uid);
-      allow create, update: if isStaff() ||
-        (isStudent() && uid == request.auth.uid);
-      allow delete: if isStaff();
+      allow create, update, delete: if isStaff();
     }
 
     match /course_instructors/{docId} {
@@ -163,14 +162,14 @@ service cloud.firestore {
     match /courseRegistrations/{registrationId} {
       allow read: if isStaff() ||
         (isStudent() && resource.data.studentUid == request.auth.uid);
-      // A student registers for their own courses and the document starts as
-      // `active`. Prerequisites and the GPA course limit are checked in the
-      // app, not here (see the note at the top of this file), but the status is
-      // pinned so a student cannot write a `completed` registration for a
-      // course they never took and satisfy the prerequisite check that way.
+      // A student's own registration starts as `pending` and only staff can
+      // move it to `active`: that is the approval, and it is the moment the
+      // course membership is written. Pinning the created status also stops a
+      // student from writing a `completed` registration for a course they never
+      // took and satisfying a prerequisite check that way.
       allow create: if isStaff() ||
         (isStudent() && request.resource.data.studentUid == request.auth.uid &&
-         request.resource.data.status == 'active');
+         request.resource.data.status == 'pending');
       allow update, delete: if isStaff();
     }
 
@@ -252,19 +251,17 @@ service cloud.firestore {
       allow read: if isStaff() ||
         (isStudent() && resource.data.studentUid == request.auth.uid);
       allow create, delete: if isAdmin();
-      // A student may only mark their own payment as paid, and only touch the
-      // three fields the payment screen writes. The amount is whatever the app
-      // charged for the courses they picked, so it is not compared with
-      // amountDue here (the admin finance screen sets amountDue to a flat 5000
-      // and a student paying for several courses legitimately pays more). A
-      // student who calls this directly can still declare themselves paid -
-      // that needs a server-side payment or an admin confirmation, see the note
-      // at the top of this file.
+      // A student records a claim: status `pending` with the amount they say
+      // they paid, and nothing else. Only an admin sets `paid`, so a payment is
+      // confirmed by a person rather than by the account that benefits from it.
+      // The amount is not compared with amountDue because the admin finance
+      // screen sets amountDue to a flat 5000 while the app charges 5000 per
+      // course.
       allow update: if isAdmin() ||
         (isStudent() && resource.data.studentUid == request.auth.uid &&
          request.resource.data.diff(resource.data).affectedKeys()
            .hasOnly(['status', 'amountPaid', 'lastUpdated']) &&
-         request.resource.data.status == 'paid' &&
+         request.resource.data.status == 'pending' &&
          request.resource.data.amountPaid is number &&
          request.resource.data.amountPaid >= 0);
     }
