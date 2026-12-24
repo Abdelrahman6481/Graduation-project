@@ -63,7 +63,46 @@ owned a document but not *what* the owner could change. Fixed in the rules:
 `studentUids`), because without it the student's own "mark as paid" update is
 denied.
 
-Three things the rules still cannot fix, and what each needs:
+## Course membership (same day)
+
+Published course content used to be readable by any signed-in user, because a
+rule cannot follow the `courseRegistrations` query that decides enrolment. It
+now checks a document instead:
+
+```
+courseMembers/{courseId}/students/{uid}
+  uid, courseId, studentId, status, addedAt, addedBy
+```
+
+* `firestore.rules` reads a course's `modules`, `materials` and `assignments`
+  only for staff, or for a student whose membership document exists, and still
+  requires `published == true` for students.
+* Every place that creates a registration writes the membership in the same
+  batch: student self-registration (`course_registration.dart`), the service
+  method `registerStudentForCourse`, and the admin enrol dialog
+  (`admin_home.dart`). `lib/services/course_membership.dart` owns the shape.
+* `node tool/migrate_to_firebase_auth.js memberships --apply` writes the
+  membership for every registration that already exists, reading both
+  `courseRegistrations` and the legacy `registrations` collection. Dry run by
+  default. Run it before the new rules go live, in the same step as `backfill`.
+
+The write rule lets a student create their own membership, exactly as they can
+already create their own registration, so the membership is no stronger than the
+registration it mirrors. Closing that needs the Cloud Function below.
+
+### Cloud Storage
+
+`storage.rules` cannot check membership: Storage rules cannot read Firestore.
+Reading a course file is therefore still open to any signed-in user who knows
+its path. Two workable ways to close it, both needing Cloud Functions:
+
+1. Make the bucket staff-only and hand students files through a Function that
+   checks membership and returns a short-lived signed URL. The material document
+   stores the Function URL. This keeps the app working as it does today.
+2. Keep files out of this bucket (Drive links in the material document) and use
+   the bucket for staff uploads only.
+
+## Still open
 
 1. **A student can still declare their own payment paid.** The payment screen is
    a simulation. Rules can restrict the fields but cannot verify that money
@@ -72,11 +111,9 @@ Three things the rules still cannot fix, and what each needs:
 2. **Registration checks (prerequisites, GPA course limit, payment status) live
    in the app.** They are queries, and rules cannot evaluate queries. Verifying
    them needs a Cloud Function (`courseRegistrations` created through a callable
-   that runs the checks).
-3. **Published course content is readable by any signed-in user**, not only by
-   students enrolled in that course. Proving enrolment needs a per-course
-   membership document (`courses/{id}/enrolled/{uid}` or an `enrolledUids`
-   array) kept in sync by a Cloud Function. Open product decision.
+   that runs the checks), which would also write the membership, closing the
+   self-enrolment gap above.
+3. **Course files in Storage** - see above.
 
 Rules cannot be exercised from a checkout; deploy them with
 `firebase deploy --only firestore:rules` after the backfill and the new app

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/account_service.dart';
+import '../../services/course_membership.dart';
+import '../../services/student_directory.dart';
 import '../../services/firestore_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -2251,6 +2253,22 @@ class _AdminHomePageState extends State<AdminHomePage>
                             },
                           },
                         );
+
+                        // Membership is what the rules check before a student
+                        // may read the course's modules, materials and
+                        // assignments, so enrolling here grants it too.
+                        final String? studentUid =
+                            await StudentDirectory.uidFor(studentId);
+                        if (studentUid != null) {
+                          batch.set(
+                            CourseMembership.reference(courseId, studentUid),
+                            CourseMembership.document(
+                              courseId: courseId,
+                              uid: studentUid,
+                              studentId: studentId,
+                            ),
+                          );
+                        }
                       }
 
                       await batch.commit();

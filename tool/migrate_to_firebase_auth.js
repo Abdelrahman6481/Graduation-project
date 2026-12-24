@@ -30,6 +30,11 @@
  *        GOOGLE_APPLICATION_CREDENTIALS=/path/key.json node tool/migrate_to_firebase_auth.js backfill --apply
  *      (adds the studentUid field the security rules check, and the
  *      studentUids/{studentId} index the app uses to fill it in)
+ *   5b. Also before shipping, once, so students keep access to the courses
+ *      they are already registered for:
+ *        GOOGLE_APPLICATION_CREDENTIALS=/path/key.json node tool/migrate_to_firebase_auth.js memberships --apply
+ *      (writes courseMembers/{courseId}/students/{uid} for every existing
+ *      registration; the rules check it before handing out course content)
  *   6. After the new app version is released:
  *        GOOGLE_APPLICATION_CREDENTIALS=/path/key.json node tool/migrate_to_firebase_auth.js strip --apply
  *
@@ -50,8 +55,8 @@ const args = process.argv.slice(2);
 const command = args[0];
 const apply = args.includes('--apply');
 
-if (!['check', 'migrate', 'strip', 'backfill'].includes(command)) {
-  console.error('Usage: node tool/migrate_to_firebase_auth.js <check|migrate|backfill|strip> [--apply]');
+if (!['check', 'migrate', 'strip', 'backfill', 'memberships'].includes(command)) {
+  console.error('Usage: node tool/migrate_to_firebase_auth.js <check|migrate|backfill|memberships|strip> [--apply]');
   process.exit(1);
 }
 
@@ -276,12 +281,85 @@ async function backfill() {
   }
 }
 
+/**
+ * Writes courseMembers/{courseId}/students/{uid} for every registration that
+ * already exists, so students keep access to the courses they are enrolled in
+ * once the rules start checking membership.
+ *
+ * Reads both the current `courseRegistrations` collection and the legacy
+ * `registrations` one the admin enrol dialog used to write. Safe to run twice:
+ * existing membership documents are merged, not duplicated.
+ */
+async function memberships() {
+  const usersSnapshot = await db.collection('users').get();
+  const uidByProfileId = new Map();
+  usersSnapshot.forEach((doc) => {
+    const data = doc.data() || {};
+    if (data.role !== 'student') return;
+    const profileId = String(data.profileId || '');
+    if (profileId) uidByProfileId.set(profileId, doc.id);
+  });
+
+  const wanted = new Map();
+  let considered = 0;
+  let skipped = 0;
+
+  for (const source of ['courseRegistrations', 'registrations']) {
+    const snapshot = await db.collection(source).get();
+    snapshot.forEach((doc) => {
+      const data = doc.data() || {};
+      const rawId = data.studentId !== undefined ? data.studentId : doc.id;
+      const studentId = String(rawId);
+      const courseId = String(data.courseId || '');
+      considered++;
+      const uid = uidByProfileId.get(studentId);
+      if (!uid || !courseId) {
+        skipped++;
+        return;
+      }
+      wanted.set(`${courseId}|${uid}`, { courseId, uid, studentId, status: data.status || 'active' });
+    });
+    console.log(`  ${source}: ${snapshot.size} registration(s)`);
+  }
+
+  let written = 0;
+  for (const member of wanted.values()) {
+    if (apply) {
+      await db
+        .collection('courseMembers')
+        .doc(member.courseId)
+        .collection('students')
+        .doc(member.uid)
+        .set(
+          {
+            uid: member.uid,
+            courseId: member.courseId,
+            studentId: member.studentId,
+            status: member.status,
+            addedAt: FieldValue.serverTimestamp(),
+            addedBy: 'backfill',
+          },
+          { merge: true }
+        );
+    }
+    written++;
+  }
+
+  console.log(`registrations read      : ${considered}`);
+  console.log(`without a student/uid   : ${skipped}`);
+  console.log(`memberships ${apply ? 'written' : 'to write'}    : ${written}`);
+  if (!apply) {
+    console.log('\nDry run - nothing was written. Re-run with --apply to make the changes.');
+  }
+}
+
 (async () => {
   try {
     if (command === 'migrate') await migrate();
     if (command === 'check') await migrate();
     if (command === 'strip') await strip();
     if (command === 'backfill') await backfill();
+    if (command === 'memberships') await memberships();
   } catch (e) {
     console.error('Failed:', e.message || e);
     process.exit(1);

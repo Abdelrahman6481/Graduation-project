@@ -18,12 +18,18 @@ rules_version = '2';
 // student cannot see their own older records. See docs/phase2-least-privilege.md
 // for the release order (backfill, indexes, app build, then these rules).
 //
+// Course content is readable by staff and by students who are members of that
+// course. Membership is its own document, courseMembers/{courseId}/students/{uid},
+// because a rule cannot follow the `courseRegistrations` query that decides
+// enrolment - it can only call exists() on a path. Every place that creates a
+// registration writes the membership in the same batch, and
+// tool/migrate_to_firebase_auth.js memberships backfills the courses that were
+// registered before this existed.
+//
 // Still open, and deliberately not faked here:
-//   * Published course content (modules, materials, assignments) is readable by
-//     any signed-in user, not only by students enrolled in that course. Rules
-//     cannot run the query that would prove enrolment; the fix is an
-//     enrolledUids array or a members subcollection kept in sync by a Cloud
-//     Function. Open product decision.
+//   * Cloud Storage cannot read Firestore, so storage.rules does not check
+//     membership: any signed-in user who knows a file path can still download
+//     it. See the note in storage.rules.
 //   * courseRegistrations is created by the student's own app after it checks
 //     prerequisites, the GPA course limit and the payment status. Those checks
 //     live in the client, so a crafted request can skip them. Verifying them
@@ -59,6 +65,12 @@ service cloud.firestore {
     function isInstructor() { return role() == 'instructor'; }
     function isStudent() { return role() == 'student'; }
     function isStaff() { return isAdmin() || isInstructor(); }
+
+    // Whether the caller is a student of that course. One exists() call.
+    function isMember(courseId) {
+      return isSignedIn() && exists(
+        /databases/$(database)/documents/courseMembers/$(courseId)/students/$(request.auth.uid));
+    }
 
     // The student who opened a support ticket. Reads the ticket document, so it
     // costs one of the ten document accesses a single request is allowed.
@@ -110,20 +122,31 @@ service cloud.firestore {
       allow read: if isSignedIn();
       allow write: if isAdmin();
 
-      // Course content. Students see only what has been published; staff see
-      // and edit everything. Enrolment is not checked here - see the note at
-      // the top of this file.
+      // Course content. Students see only what has been published in a course
+      // they are a member of; staff see and edit everything.
       match /modules/{moduleId} {
         allow read: if isStaff() ||
-          (isSignedIn() && resource.data.published == true);
+          (isMember(courseId) && resource.data.published == true);
         allow write: if isStaff();
       }
 
       match /materials/{materialId} {
         allow read: if isStaff() ||
-          (isSignedIn() && resource.data.published == true);
+          (isMember(courseId) && resource.data.published == true);
         allow write: if isStaff();
       }
+    }
+
+    // --- Course membership ------------------------------------------------
+    // One document per student per course, written with the registration. A
+    // student may write their own, exactly as they may write their own
+    // registration; the same client-side checks (prerequisites, the GPA limit)
+    // still apply, and verifying them needs a Cloud Function.
+    match /courseMembers/{courseId}/students/{uid} {
+      allow read: if isStaff() || (isSignedIn() && uid == request.auth.uid);
+      allow create, update: if isStaff() ||
+        (isStudent() && uid == request.auth.uid);
+      allow delete: if isStaff();
     }
 
     match /course_instructors/{docId} {
@@ -173,9 +196,13 @@ service cloud.firestore {
     }
 
     // --- Assignments and submissions --------------------------------------
+    // The course id lives on the document, not in the path, so membership is
+    // checked against resource.data.courseId. A query that returns many
+    // assignments costs one exists() call per document against the query's
+    // access budget, which is why the app asks for one course at a time.
     match /assignments/{assignmentId} {
       allow read: if isStaff() ||
-        (isSignedIn() && resource.data.published == true);
+        (resource.data.published == true && isMember(resource.data.courseId));
       allow write: if isStaff();
     }
 

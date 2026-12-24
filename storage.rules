@@ -2,10 +2,25 @@ rules_version = '2';
 
 // CIC Hub - Cloud Storage rules
 //
-// Course files live under courses/{courseId}/... and follow the same shape as
-// the Firestore content: students read, staff write. Writing needs the role
-// claim that tool/migrate_to_firebase_auth.js sets on each account, because
-// Storage rules cannot read Firestore documents.
+// Course files live under courses/{courseId}/...
+//
+// Read is open to every signed-in user, and that is the honest state of it:
+// Storage rules cannot read Firestore, so they cannot check the
+// courseMembers/{courseId}/students/{uid} document that gates the same content
+// in Firestore. A student who is not enrolled cannot list a course's files from
+// the app (the materials screen reads Firestore, which is gated), but anyone
+// signed in who has a file's path can still download it.
+//
+// Two ways to close that, both of which need Cloud Functions:
+//   1. Keep this bucket staff-only (read: staff) and hand students the files
+//      through a Function that checks membership and returns a short-lived
+//      signed URL. Material links in Firestore become Function URLs.
+//   2. Store the files somewhere the app already gates (Drive links in the
+//      material document) and keep this bucket for staff uploads only.
+// Option 1 is the one that keeps the app working as it does today.
+//
+// Writing needs the role claim that tool/migrate_to_firebase_auth.js sets on
+// each account, because Storage rules cannot read Firestore documents.
 service firebase.storage {
   match /b/{bucket}/o {
     match /courses/{courseId}/{allPaths=**} {

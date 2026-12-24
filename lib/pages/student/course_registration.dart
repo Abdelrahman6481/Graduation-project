@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../services/course_membership.dart';
 import '../../services/student_directory.dart';
 import 'package:flutter/foundation.dart';
 
@@ -711,17 +712,34 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                 .get();
 
         if (existingRegistration.docs.isEmpty) {
-          // Create new registration document
-          await FirebaseFirestore.instance
-              .collection('courseRegistrations')
-              .add({
-                'studentId': int.tryParse(studentId) ?? studentId,
-                'studentUid': StudentDirectory.currentUid,
-                'courseId': courseId,
-                'registrationDate': FieldValue.serverTimestamp(),
-                'status': 'active',
-                'sectionId': course['selectedSlot']['id'],
-              });
+          final String? uid = StudentDirectory.currentUid;
+          if (uid == null) {
+            throw Exception('You must be signed in to register for courses.');
+          }
+          // The registration and the course membership go in one batch. The
+          // rules check membership before they hand out a course's modules,
+          // materials and assignments, so the two must never disagree.
+          final batch = FirebaseFirestore.instance.batch();
+          batch.set(
+            FirebaseFirestore.instance.collection('courseRegistrations').doc(),
+            {
+              'studentId': int.tryParse(studentId) ?? studentId,
+              'studentUid': uid,
+              'courseId': courseId,
+              'registrationDate': FieldValue.serverTimestamp(),
+              'status': 'active',
+              'sectionId': course['selectedSlot']['id'],
+            },
+          );
+          batch.set(
+            CourseMembership.reference(courseId.toString(), uid),
+            CourseMembership.document(
+              courseId: courseId.toString(),
+              uid: uid,
+              studentId: studentId,
+            ),
+          );
+          await batch.commit();
         }
       }
 
