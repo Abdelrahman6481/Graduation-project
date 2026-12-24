@@ -47,6 +47,8 @@ dependencies:
 
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   shared_preferences: ^2.5.3
   percent_indicator: ^4.2.5
 
@@ -78,6 +80,8 @@ flutter_launcher_icons:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # Generates lib/l10n/generated from the Arabic and English ARB files.
+  generate: true
   assets:
     - assets/
 

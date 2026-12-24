@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/firestore_service.dart';
 import '../../services/student_directory.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class ResultsPage extends StatefulWidget {
   final Map<String, dynamic>? student;
@@ -299,10 +301,9 @@ class _ResultsPageState extends State<ResultsPage>
     if (_isLoading) {
       return Scaffold(
         appBar: AppBar(
-          backgroundColor: Colors.red.shade900,
+          backgroundColor: AppTheme.brandFill(context),
           elevation: 0,
-          title: const Text(
-            'Academic Results',
+          title: Text(context.l10n.academicResults,
             style: TextStyle(color: Colors.white),
           ),
         ),
@@ -312,24 +313,23 @@ class _ResultsPageState extends State<ResultsPage>
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: AppTheme.brandFill(context),
         elevation: 0,
-        title: const Text(
-          'Academic Results',
+        title: Text(context.l10n.academicResults,
           style: TextStyle(color: Colors.white),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: Colors.white),
             onPressed: _loadStudentData,
-            tooltip: 'Refresh results',
+            tooltip: context.l10n.refreshResults2,
           ),
           IconButton(
             icon: const Icon(Icons.download, color: Colors.white),
             onPressed: () {
               // Implement download functionality
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Download feature coming soon')),
+                SnackBar(content: Text(context.l10n.downloadFeatureComingSoon)),
               );
             },
           ),
@@ -359,7 +359,7 @@ class _ResultsPageState extends State<ResultsPage>
   //! دي الفنكشن اللي بتبني تابات الترمات
   Widget _buildSemesterTabs() {
     return Container(
-      color: Colors.red.shade900,
+      color: Theme.of(context).colorScheme.primary,
       child: TabBar(
         controller: _tabController,
         isScrollable: true,
@@ -387,14 +387,14 @@ class _ResultsPageState extends State<ResultsPage>
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.red.shade900,
+        color: Theme.of(context).colorScheme.primary,
         borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(30),
           bottomRight: Radius.circular(30),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.red.shade900.withOpacity(0.3),
+            color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -402,8 +402,7 @@ class _ResultsPageState extends State<ResultsPage>
       ),
       child: Column(
         children: [
-          const Text(
-            'Cumulative GPA',
+          Text(context.l10n.cumulativeGPA,
             style: TextStyle(color: Colors.white70, fontSize: 16),
           ),
           const SizedBox(height: 10),
@@ -504,9 +503,9 @@ class _ResultsPageState extends State<ResultsPage>
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(15),
           gradient: LinearGradient(
-            colors: [Colors.red.shade800, Colors.red.shade900],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            colors: [Colors.red.shade800, Theme.of(context).colorScheme.primary],
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
           ),
         ),
         child: Row(
@@ -515,8 +514,7 @@ class _ResultsPageState extends State<ResultsPage>
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Semester GPA',
+                Text(context.l10n.semesterGPA,
                   style: TextStyle(color: Colors.white70, fontSize: 14),
                 ),
                 const SizedBox(height: 5),
@@ -686,7 +684,7 @@ class _ResultsPageState extends State<ResultsPage>
                 ),
                 if (isApprovedByAdmin)
                   Padding(
-                    padding: const EdgeInsets.only(left: 8.0),
+                    padding: const EdgeInsetsDirectional.only(start: 8.0),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         vertical: 2,
@@ -706,8 +704,7 @@ class _ResultsPageState extends State<ResultsPage>
                             color: Colors.blue.shade800,
                           ),
                           const SizedBox(width: 4),
-                          Text(
-                            'Verified',
+                          Text(context.l10n.verified,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -754,7 +751,7 @@ class _ResultsPageState extends State<ResultsPage>
                 Text('Course Code: ${result['code']}'),
                 const SizedBox(height: 8),
                 Row(
-                  children: [Text('Grade: '), _buildGradeChip(result['grade'])],
+                  children: [Text(context.l10n.grade2), _buildGradeChip(result['grade'])],
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -770,7 +767,7 @@ class _ResultsPageState extends State<ResultsPage>
                   const SizedBox(height: 8),
                   Text(
                     'Published: $publishDate',
-                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
                 if (result['instructorName'] != null &&
@@ -778,7 +775,7 @@ class _ResultsPageState extends State<ResultsPage>
                   const SizedBox(height: 4),
                   Text(
                     'Instructor: ${result['instructorName']}',
-                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ],
@@ -786,7 +783,7 @@ class _ResultsPageState extends State<ResultsPage>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Close'),
+                child: Text(context.l10n.close),
               ),
             ],
           ),
@@ -840,9 +837,9 @@ class _ResultsPageState extends State<ResultsPage>
   Widget _buildResultInfo(IconData icon, String label, String value) {
     return Column(
       children: [
-        Icon(icon, color: Colors.grey[600], size: 20),
+        Icon(icon, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 20),
         const SizedBox(height: 4),
-        Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+        Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)),
         const SizedBox(height: 2),
         Text(
           value,
@@ -858,20 +855,18 @@ class _ResultsPageState extends State<ResultsPage>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.school_outlined, size: 80, color: Colors.red.shade200),
+          Icon(Icons.school_outlined, size: 80, color: AppTheme.softBorder(context)),
           const SizedBox(height: 16),
-          Text(
-            'No Results Available',
+          Text(context.l10n.noResultsAvailable,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.red.shade900,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            'Results will appear here once published',
-            style: TextStyle(color: Colors.grey[600], fontSize: 14),
+          Text(context.l10n.resultsWillAppearHereOncePublished,
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
           ),
         ],
       ),

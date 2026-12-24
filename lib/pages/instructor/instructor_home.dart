@@ -4,6 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/firestore_service.dart';
 import 'grade_entry_form.dart';
 import 'package:flutter/foundation.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../settings/settings_page.dart';
+import '../../theme/app_theme.dart';
 
 class InstructorHomePage extends StatefulWidget {
   final Map<String, dynamic> instructor;
@@ -128,12 +131,21 @@ class _InstructorHomePageState extends State<InstructorHomePage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Instructor Dashboard'),
-        backgroundColor: Colors.red.shade900,
+        title: Text(context.l10n.instructorDashboard),
+        backgroundColor: AppTheme.brandFill(context),
         foregroundColor: Colors.white,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout),
+            tooltip: context.l10n.openSettings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (BuildContext context) => const SettingsPage(),
+              ),
+            ),
+          ),
+          IconButton(
+            icon: Icon(Icons.logout),
             onPressed: () {
               Navigator.of(context).pushReplacementNamed('/prelogin');
             },
@@ -145,11 +157,11 @@ class _InstructorHomePageState extends State<InstructorHomePage>
           unselectedLabelColor: Colors.white70,
           indicatorColor: Colors.white,
           isScrollable: true,
-          tabs: const [
-            Tab(text: 'Overview', icon: Icon(Icons.dashboard)),
-            Tab(text: 'Courses', icon: Icon(Icons.book)),
+          tabs: [
+            Tab(text: context.l10n.overview, icon: Icon(Icons.dashboard)),
+            Tab(text: context.l10n.courses, icon: Icon(Icons.book)),
             Tab(text: 'Schedule', icon: Icon(Icons.schedule)),
-            Tab(text: 'Attendance', icon: Icon(Icons.how_to_reg)),
+            Tab(text: context.l10n.attendance, icon: Icon(Icons.how_to_reg)),
             Tab(text: 'Results', icon: Icon(Icons.grading)),
           ],
         ),
@@ -193,7 +205,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                   Row(
                     children: [
                       CircleAvatar(
-                        backgroundColor: Colors.red.shade900,
+                        backgroundColor: AppTheme.brandFill(context),
                         foregroundColor: Colors.white,
                         radius: 30,
                         child: Text(
@@ -221,7 +233,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                                   'Instructor',
                               style: TextStyle(
                                 fontSize: 16,
-                                color: Colors.grey[600],
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -253,12 +265,11 @@ class _InstructorHomePageState extends State<InstructorHomePage>
           const SizedBox(height: 24),
 
           // Stats section
-          Text(
-            'Dashboard',
+          Text(context.l10n.dashboard,
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: Colors.red.shade900,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
           const SizedBox(height: 16),
@@ -290,12 +301,11 @@ class _InstructorHomePageState extends State<InstructorHomePage>
           const SizedBox(height: 24),
 
           // Today's schedule summary
-          Text(
-            'Today\'s Schedule',
+          Text(context.l10n.todaySSchedule,
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: Colors.red.shade900,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
           const SizedBox(height: 16),
@@ -313,7 +323,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Row(
         children: [
-          Icon(icon, color: Colors.red.shade900, size: 20),
+          Icon(icon, color: Theme.of(context).colorScheme.primary, size: 20),
           const SizedBox(width: 8),
           Text(
             '$label:',
@@ -368,12 +378,11 @@ class _InstructorHomePageState extends State<InstructorHomePage>
     final todaySchedule = _scheduleByday[dayName] ?? [];
 
     if (todaySchedule.isEmpty) {
-      return const Card(
+      return Card(
         child: Padding(
           padding: EdgeInsets.all(16.0),
           child: Center(
-            child: Text(
-              'No lectures scheduled for today',
+            child: Text(context.l10n.noLecturesScheduledForToday,
               style: TextStyle(fontStyle: FontStyle.italic),
             ),
           ),
@@ -418,7 +427,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
     }
 
     if (_assignedCourses.isEmpty) {
-      return const Center(child: Text('No courses assigned to you yet'));
+      return Center(child: Text(context.l10n.noCoursesAssignedToYouYet));
     }
 
     return ListView.builder(
@@ -435,7 +444,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
           margin: const EdgeInsets.only(bottom: 16),
           child: ExpansionTile(
             leading: CircleAvatar(
-              backgroundColor: Colors.red.shade900,
+              backgroundColor: AppTheme.brandFill(context),
               foregroundColor: Colors.white,
               child: Text(course['code']?.substring(0, 2) ?? 'C'),
             ),
@@ -447,18 +456,17 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Description:',
+                    Text(context.l10n.description2,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Colors.red.shade900,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(course['description'] ?? 'No description available'),
                     const SizedBox(height: 12),
                     Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       child: FilledButton.icon(
                         onPressed:
                             () => Navigator.push(
@@ -470,24 +478,22 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                               ),
                             ),
                         icon: const Icon(Icons.folder_open, size: 18),
-                        label: const Text('Course content'),
+                        label: Text(context.l10n.courseContent),
                       ),
                     ),
 
                     const SizedBox(height: 16),
-                    Text(
-                      'Schedule:',
+                    Text(context.l10n.schedule,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Colors.red.shade900,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                     const SizedBox(height: 8),
 
                     // Display lecture schedule
                     if (lectures.isEmpty)
-                      const Text(
-                        'No lectures scheduled',
+                      Text(context.l10n.noLecturesScheduled,
                         style: TextStyle(fontStyle: FontStyle.italic),
                       )
                     else
@@ -529,7 +535,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
     }
 
     if (_scheduleByday.isEmpty) {
-      return const Center(child: Text('No lectures scheduled yet'));
+      return Center(child: Text(context.l10n.noLecturesScheduledYet));
     }
 
     return DefaultTabController(
@@ -537,11 +543,11 @@ class _InstructorHomePageState extends State<InstructorHomePage>
       child: Column(
         children: [
           Container(
-            color: Colors.grey[200],
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
             child: TabBar(
               isScrollable: true,
-              labelColor: Colors.red.shade900,
-              unselectedLabelColor: Colors.grey[700],
+              labelColor: Theme.of(context).colorScheme.primary,
+              unselectedLabelColor: Theme.of(context).colorScheme.onSurface,
               tabs: _weekDays.map((day) => Tab(text: day)).toList(),
             ),
           ),
@@ -552,8 +558,8 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                     final daySchedule = _scheduleByday[day] ?? [];
 
                     if (daySchedule.isEmpty) {
-                      return const Center(
-                        child: Text('No lectures scheduled for this day'),
+                      return Center(
+                        child: Text(context.l10n.noLecturesScheduledForThisDay),
                       );
                     }
 
@@ -608,8 +614,8 @@ class _InstructorHomePageState extends State<InstructorHomePage>
     }
 
     if (_assignedCourses.isEmpty) {
-      return const Center(
-        child: Text('No courses assigned to take attendance'),
+      return Center(
+        child: Text(context.l10n.noCoursesAssignedToTakeAttendance),
       );
     }
 
@@ -618,10 +624,10 @@ class _InstructorHomePageState extends State<InstructorHomePage>
       child: Column(
         children: [
           Container(
-            color: Colors.grey[200],
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
             child: TabBar(
               isScrollable: true,
-              labelColor: Colors.red.shade900,
+              labelColor: Theme.of(context).colorScheme.primary,
               unselectedLabelColor: Colors.grey,
               tabs:
                   _assignedCourses
@@ -648,7 +654,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
     }
 
     if (_assignedCourses.isEmpty) {
-      return const Center(child: Text('No courses assigned to manage results'));
+      return Center(child: Text(context.l10n.noCoursesAssignedToManageResults));
     }
 
     return DefaultTabController(
@@ -656,10 +662,10 @@ class _InstructorHomePageState extends State<InstructorHomePage>
       child: Column(
         children: [
           Container(
-            color: Colors.grey[200],
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
             child: TabBar(
               isScrollable: true,
-              labelColor: Colors.red.shade900,
+              labelColor: Theme.of(context).colorScheme.primary,
               unselectedLabelColor: Colors.grey,
               tabs:
                   _assignedCourses
@@ -704,7 +710,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                   const SizedBox(height: 8),
                   Text(
                     'Code: ${course['code']} • Credits: ${course['credits']}',
-                    style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                    style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
                   ),
                 ],
               ),
@@ -719,11 +725,11 @@ class _InstructorHomePageState extends State<InstructorHomePage>
             height: 50,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red.shade900,
+                backgroundColor: AppTheme.brandFill(context),
                 foregroundColor: Colors.white,
               ),
               icon: const Icon(Icons.add_circle_outline),
-              label: const Text('Enter Student Grades'),
+              label: Text(context.l10n.enterStudentGrades),
               onPressed: () {
                 Navigator.push(
                   context,
@@ -742,8 +748,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
           const SizedBox(height: 24),
 
           // Results list
-          const Text(
-            'Recent Results',
+          Text(context.l10n.recentResults,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
@@ -765,8 +770,8 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                 final results = snapshot.data ?? [];
 
                 if (results.isEmpty) {
-                  return const Center(
-                    child: Text('No results recorded for this course yet'),
+                  return Center(
+                    child: Text(context.l10n.noResultsRecordedForThisCourseYet),
                   );
                 }
 
@@ -888,8 +893,8 @@ class _InstructorHomePageState extends State<InstructorHomePage>
 
         final students = snapshot.data ?? [];
         if (students.isEmpty) {
-          return const Center(
-            child: Text('No students enrolled in this course'),
+          return Center(
+            child: Text(context.l10n.noStudentsEnrolledInThisCourse),
           );
         }
 
@@ -907,7 +912,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                 children: [
                   Card(
                     elevation: 4,
-                    color: Colors.red.shade50,
+                    color: AppTheme.softSurface(context),
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Column(
@@ -917,7 +922,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                             children: [
                               Icon(
                                 Icons.people,
-                                color: Colors.red.shade900,
+                                color: Theme.of(context).colorScheme.primary,
                                 size: 32,
                               ),
                               const SizedBox(width: 8),
@@ -926,7 +931,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                                 style: TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.red.shade900,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
                             ],
@@ -968,19 +973,18 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Attendance Data',
+                      Text(context.l10n.attendanceData,
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Colors.red.shade900,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                       ElevatedButton.icon(
                         icon: const Icon(Icons.add_circle),
-                        label: const Text('Take Attendance'),
+                        label: Text(context.l10n.takeAttendance),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red.shade900,
+                          backgroundColor: AppTheme.brandFill(context),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           elevation: 3,
@@ -1002,8 +1006,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Attendance Overview',
+                            Text(context.l10n.attendanceOverview,
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -1150,7 +1153,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
       children: [
         // Y-axis label
         Padding(
-          padding: const EdgeInsets.only(right: 8.0),
+          padding: const EdgeInsetsDirectional.only(end: 8.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1242,9 +1245,8 @@ class _InstructorHomePageState extends State<InstructorHomePage>
 
         final attendanceRecords = snapshot.data ?? [];
         if (attendanceRecords.isEmpty) {
-          return const Center(
-            child: Text(
-              'No attendance records for this week. Take attendance to see records here.',
+          return Center(
+            child: Text(context.l10n.noAttendanceRecordsForThisWeekTakeAttendance,
               textAlign: TextAlign.center,
             ),
           );
@@ -1298,7 +1300,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                   children: [
                     Icon(
                       Icons.calendar_today,
-                      color: Colors.red.shade900,
+                      color: Theme.of(context).colorScheme.primary,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -1321,7 +1323,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                                 totalStudents > 0
                                     ? presentStudents / totalStudents
                                     : 0,
-                            backgroundColor: Colors.red.shade100,
+                            backgroundColor: AppTheme.softSurface(context),
                             color: Colors.green,
                           ),
                         ),
@@ -1346,7 +1348,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                         const SizedBox(width: 8),
                         Chip(
                           label: Text('$absentStudents Absent'),
-                          backgroundColor: Colors.red.shade100,
+                          backgroundColor: AppTheme.softSurface(context),
                           labelStyle: const TextStyle(fontSize: 12),
                         ),
                       ],
@@ -1364,21 +1366,19 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                           children: [
                             Expanded(
                               flex: 3,
-                              child: Text(
-                                'Student',
+                              child: Text(context.l10n.studentRole,
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.red.shade900,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
                             ),
                             Expanded(
                               flex: 1,
-                              child: Text(
-                                'Status',
+                              child: Text(context.l10n.status,
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.red.shade900,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                                 textAlign: TextAlign.center,
                               ),
@@ -1441,7 +1441,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                                             color:
                                                 record['isPresent']
                                                     ? Colors.green.shade100
-                                                    : Colors.red.shade100,
+                                                    : AppTheme.softSurface(context),
                                             borderRadius: BorderRadius.circular(
                                               12,
                                             ),
@@ -1551,11 +1551,11 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                     if (!mounted) return;
                     Navigator.pop(context);
                   },
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red.shade900,
+                    backgroundColor: AppTheme.brandFill(context),
                     foregroundColor: Colors.white,
                   ),
                   onPressed: () async {
@@ -1580,8 +1580,8 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                         // Close dialog and show success message
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Attendance saved successfully!'),
+                          SnackBar(
+                            content: Text(context.l10n.attendanceSavedSuccessfully),
                             backgroundColor: Colors.green,
                           ),
                         );
@@ -1601,7 +1601,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                       }
                     }
                   },
-                  child: const Text('Save Attendance'),
+                  child: Text(context.l10n.saveAttendance),
                 ),
               ],
             );
@@ -1625,7 +1625,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: const Text('Edit Attendance Record'),
+              title: Text(context.l10n.editAttendanceRecord),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -1646,7 +1646,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                   ),
                   const Divider(),
                   SwitchListTile(
-                    title: const Text('Attendance Status'),
+                    title: Text(context.l10n.attendanceStatus),
                     subtitle: Text(isPresent ? 'Present' : 'Absent'),
                     value: isPresent,
                     activeColor: Colors.green,
@@ -1658,8 +1658,8 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                   ),
                   const SizedBox(height: 16),
                   TextField(
-                    decoration: const InputDecoration(
-                      labelText: 'Notes',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.notes,
                       border: OutlineInputBorder(),
                     ),
                     maxLines: 3,
@@ -1676,11 +1676,11 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                     if (!mounted) return;
                     Navigator.pop(context);
                   },
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red.shade900,
+                    backgroundColor: AppTheme.brandFill(context),
                     foregroundColor: Colors.white,
                   ),
                   onPressed: () async {
@@ -1703,8 +1703,8 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                         // Close dialog and show success message
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Attendance updated!'),
+                          SnackBar(
+                            content: Text(context.l10n.attendanceUpdated),
                             backgroundColor: Colors.green,
                           ),
                         );
@@ -1723,7 +1723,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
                       }
                     }
                   },
-                  child: const Text('Save Changes'),
+                  child: Text(context.l10n.saveChanges),
                 ),
               ],
             );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class AdminSupportTicketsPage extends StatefulWidget {
   const AdminSupportTicketsPage({super.key});
@@ -109,7 +111,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
           // Inner tab bar for Support Tickets
           TabBar(
             controller: _tabController,
-            labelColor: Colors.red.shade900,
+            labelColor: Theme.of(context).colorScheme.primary,
             tabs: const [Tab(text: 'All Tickets'), Tab(text: 'Analytics')],
           ),
 
@@ -143,7 +145,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                 child: TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search tickets...',
+                    hintText: context.l10n.searchTickets,
                     prefixIcon: const Icon(Icons.search),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -178,7 +180,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
               IconButton(
                 icon: const Icon(Icons.refresh),
                 onPressed: _loadTickets,
-                tooltip: 'Refresh',
+                tooltip: context.l10n.refresh,
               ),
             ],
           ),
@@ -196,11 +198,10 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                       children: [
                         Icon(Icons.inbox, size: 64, color: Colors.grey[400]),
                         const SizedBox(height: 16),
-                        Text(
-                          'No tickets found',
+                        Text(context.l10n.noTicketsFound,
                           style: TextStyle(
                             fontSize: 18,
-                            color: Colors.grey[600],
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -305,8 +306,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                             color: Colors.blue.shade800,
                           ),
                           const SizedBox(width: 4),
-                          Text(
-                            'New Message',
+                          Text(context.l10n.newMessage,
                             style: TextStyle(
                               color: Colors.blue.shade800,
                               fontWeight: FontWeight.bold,
@@ -329,23 +329,23 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
               const SizedBox(height: 8),
               Text(
                 'Category: ${ticket['category'] ?? 'General'}',
-                style: TextStyle(color: Colors.grey[600]),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Icon(Icons.person, size: 16, color: Colors.grey[600]),
+                  Icon(Icons.person, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   const SizedBox(width: 4),
                   Text(
                     ticket['userName'] ?? 'Unknown User',
-                    style: TextStyle(color: Colors.grey[600]),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                   const SizedBox(width: 16),
-                  Icon(Icons.numbers, size: 16, color: Colors.grey[600]),
+                  Icon(Icons.numbers, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   const SizedBox(width: 4),
                   Text(
                     'ID: ${ticket['userId'] ?? 'N/A'}',
-                    style: TextStyle(color: Colors.grey[600]),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -368,21 +368,20 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                         ),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
-                        tooltip: 'Delete Ticket',
+                        tooltip: context.l10n.deleteTicket,
                         onPressed: () {
                           // Show confirmation dialog
                           showDialog(
                             context: context,
                             builder:
                                 (context) => AlertDialog(
-                                  title: const Text('Delete Ticket'),
-                                  content: const Text(
-                                    'Are you sure you want to delete this ticket? This action cannot be undone.',
+                                  title: Text(context.l10n.deleteTicket),
+                                  content: Text(context.l10n.areYouSureYouWantToDeleteThis,
                                   ),
                                   actions: [
                                     TextButton(
                                       onPressed: () => Navigator.pop(context),
-                                      child: const Text('Cancel'),
+                                      child: Text(context.l10n.cancel),
                                     ),
                                     TextButton(
                                       onPressed: () async {
@@ -425,9 +424,8 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                                           ScaffoldMessenger.of(
                                             context,
                                           ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                'Ticket deleted successfully',
+                                            SnackBar(
+                                              content: Text(context.l10n.ticketDeletedSuccessfully,
                                               ),
                                               backgroundColor: Colors.green,
                                             ),
@@ -449,7 +447,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                                       style: TextButton.styleFrom(
                                         foregroundColor: Colors.red,
                                       ),
-                                      child: const Text('Delete'),
+                                      child: Text(context.l10n.delete),
                                     ),
                                   ],
                                 ),
@@ -538,8 +536,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Description:',
+                  Text(context.l10n.description2,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
@@ -547,7 +544,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.grey[100],
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -555,16 +552,14 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'User Information:',
+                  Text(context.l10n.userInformation,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Text('Name: ${ticket['userName'] ?? 'Unknown'}'),
                   Text('ID: ${ticket['userId'] ?? 'N/A'}'),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Update Status:',
+                  Text(context.l10n.updateStatus,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
@@ -601,8 +596,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                     },
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Add Response:',
+                  Text(context.l10n.addResponse,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
@@ -610,7 +604,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                     controller: responseController,
                     maxLines: 3,
                     decoration: InputDecoration(
-                      hintText: 'Type your response here...',
+                      hintText: context.l10n.typeYourResponseHere,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -623,8 +617,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
               // Delete Ticket Button
               TextButton.icon(
                 icon: const Icon(Icons.delete, color: Colors.red),
-                label: const Text(
-                  'Delete Ticket',
+                label: Text(context.l10n.deleteTicket,
                   style: TextStyle(color: Colors.red),
                 ),
                 onPressed: () {
@@ -633,14 +626,13 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                     context: context,
                     builder:
                         (context) => AlertDialog(
-                          title: const Text('Delete Ticket'),
-                          content: const Text(
-                            'Are you sure you want to delete this ticket? This action cannot be undone.',
+                          title: Text(context.l10n.deleteTicket),
+                          content: Text(context.l10n.areYouSureYouWantToDeleteThis,
                           ),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(context),
-                              child: const Text('Cancel'),
+                              child: Text(context.l10n.cancel),
                             ),
                             TextButton(
                               onPressed: () async {
@@ -684,9 +676,8 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
 
                                   // Show success message
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Ticket deleted successfully',
+                                    SnackBar(
+                                      content: Text(context.l10n.ticketDeletedSuccessfully,
                                       ),
                                       backgroundColor: Colors.green,
                                     ),
@@ -708,7 +699,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                               style: TextButton.styleFrom(
                                 foregroundColor: Colors.red,
                               ),
-                              child: const Text('Delete'),
+                              child: Text(context.l10n.delete),
                             ),
                           ],
                         ),
@@ -718,13 +709,13 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
               const Spacer(),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               ElevatedButton(
                 onPressed: () async {
                   if (responseController.text.trim().isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please enter a response')),
+                      SnackBar(content: Text(context.l10n.pleaseEnterAResponse)),
                     );
                     return;
                   }
@@ -758,8 +749,8 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
 
                     // Show success message
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Response added successfully'),
+                      SnackBar(
+                        content: Text(context.l10n.responseAddedSuccessfully),
                         backgroundColor: Colors.green,
                       ),
                     );
@@ -773,10 +764,10 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red.shade900,
+                  backgroundColor: AppTheme.brandFill(context),
                   foregroundColor: Colors.white,
                 ),
-                child: const Text('Send Response'),
+                child: Text(context.l10n.sendResponse),
               ),
             ],
           ),
@@ -880,8 +871,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
           const SizedBox(height: 24),
 
           // Status breakdown
-          const Text(
-            'Tickets by Status',
+          Text(context.l10n.ticketsByStatus,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -920,7 +910,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                                   _tickets.isNotEmpty
                                       ? entry.value / _tickets.length
                                       : 0,
-                              backgroundColor: Colors.grey[200],
+                              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                               color: _getStatusColor(entry.key),
                             ),
                           ],
@@ -934,8 +924,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
           const SizedBox(height: 24),
 
           // Priority breakdown
-          const Text(
-            'Tickets by Priority',
+          Text(context.l10n.ticketsByPriority,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -974,7 +963,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                                   _tickets.isNotEmpty
                                       ? entry.value / _tickets.length
                                       : 0,
-                              backgroundColor: Colors.grey[200],
+                              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                               color: _getPriorityColor(entry.key),
                             ),
                           ],
@@ -988,8 +977,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
           const SizedBox(height: 24),
 
           // Category breakdown
-          const Text(
-            'Tickets by Category',
+          Text(context.l10n.ticketsByCategory,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -1028,7 +1016,7 @@ class _AdminSupportTicketsPageState extends State<AdminSupportTicketsPage>
                                   _tickets.isNotEmpty
                                       ? entry.value / _tickets.length
                                       : 0,
-                              backgroundColor: Colors.grey[200],
+                              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                               color: Colors.teal,
                             ),
                           ],

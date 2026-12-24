@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cic_hub/pages/student/home.dart';
 import 'login.dart';
+import 'package:cic_hub/l10n/l10n.dart';
 
 class PreLoginPage extends StatelessWidget {
   const PreLoginPage({super.key});
@@ -8,7 +9,7 @@ class PreLoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           // Background Design
@@ -19,7 +20,7 @@ class PreLoginPage extends StatelessWidget {
               width: 300,
               height: 300,
               decoration: BoxDecoration(
-                color: Colors.red.shade900.withAlpha(25),
+                color: Theme.of(context).colorScheme.primary.withAlpha(25),
                 shape: BoxShape.circle,
               ),
             ),
@@ -31,7 +32,7 @@ class PreLoginPage extends StatelessWidget {
               width: 200,
               height: 200,
               decoration: BoxDecoration(
-                color: Colors.red.shade900.withAlpha(25),
+                color: Theme.of(context).colorScheme.primary.withAlpha(25),
                 shape: BoxShape.circle,
               ),
             ),
@@ -43,9 +44,9 @@ class PreLoginPage extends StatelessWidget {
               child: Column(
                 children: [
                   const SizedBox(height: 50),
-                  _buildLogoSection(),
+                  _buildLogoSection(context),
                   const Spacer(flex: 1), // Added flex: 1
-                  _buildWelcomeText(),
+                  _buildWelcomeText(context),
                   const SizedBox(height: 30),
                   _buildCampusSection(context),
                   const Spacer(flex: 1), // Added flex: 1
@@ -58,7 +59,7 @@ class PreLoginPage extends StatelessWidget {
     );
   }
 
-  Widget _buildLogoSection() {
+  Widget _buildLogoSection(BuildContext context) {
     return Column(
       children: [
         // Logo
@@ -80,13 +81,13 @@ class PreLoginPage extends StatelessWidget {
         ),
         const SizedBox(height: 40),
         // College Name
-        const Text(
+        Text(
           'CANADIAN',
           style: TextStyle(
             fontSize: 32,
             fontWeight: FontWeight.bold,
             letterSpacing: 2,
-            color: Colors.black87,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const Text(
@@ -102,15 +103,14 @@ class PreLoginPage extends StatelessWidget {
     );
   }
 
-  Widget _buildWelcomeText() {
+  Widget _buildWelcomeText(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.red.shade900,
+        color: Theme.of(context).colorScheme.primary,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Text(
-        'THE FUTURE IS YOURS',
+      child: Text(context.l10n.theFUTUREISYOURS,
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.bold,
@@ -124,12 +124,11 @@ class PreLoginPage extends StatelessWidget {
   Widget _buildCampusSection(BuildContext context) {
     return Column(
       children: [
-        const Text(
-          'Select Your Campus',
+        Text(context.l10n.selectYourCampus,
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w600,
-            color: Colors.black87,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 30),
@@ -186,26 +185,25 @@ class PreLoginPage extends StatelessWidget {
             ),
           ],
           border: Border.all(
-            color: Colors.red.shade900.withAlpha(25),
+            color: Theme.of(context).colorScheme.primary.withAlpha(25),
             width: 2,
           ),
         ),
         child: Column(
           children: [
-            Icon(icon, size: 50, color: Colors.red.shade900),
+            Icon(icon, size: 50, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 15),
             Text(
               campusName,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: Colors.black87,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 5),
-            Text(
-              'Tap to select',
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            Text(context.l10n.tapToSelect,
+              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),

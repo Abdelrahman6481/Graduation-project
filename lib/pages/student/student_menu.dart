@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'my_courses_page.dart';
 import 'student_exam_schedule.dart';
+import 'package:cic_hub/l10n/l10n.dart';
 
 class StudentMenuPage extends StatelessWidget {
   const StudentMenuPage({super.key});
@@ -8,7 +9,7 @@ class StudentMenuPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -16,12 +17,11 @@ class StudentMenuPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 20),
-              Text(
-                'Student Menu',
+              Text(context.l10n.studentMenu,
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: Colors.red.shade900,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
               const SizedBox(height: 40),

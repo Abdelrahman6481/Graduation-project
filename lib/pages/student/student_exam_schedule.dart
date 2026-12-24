@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class StudentExamSchedulePage extends StatefulWidget {
   const StudentExamSchedulePage({super.key});
@@ -54,15 +56,15 @@ class _StudentExamSchedulePageState extends State<StudentExamSchedulePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Exam Schedule'),
-        backgroundColor: Colors.red.shade900,
+        title: Text(context.l10n.examSchedule),
+        backgroundColor: AppTheme.brandFill(context),
         foregroundColor: Colors.white,
       ),
       body:
           _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _examSchedules.isEmpty
-              ? const Center(child: Text('No exam schedules found'))
+              ? Center(child: Text(context.l10n.noExamSchedulesFound))
               : RefreshIndicator(
                 onRefresh: _loadExamSchedules,
                 child: ListView.builder(

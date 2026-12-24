@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class VisaPaymentPage extends StatefulWidget {
   final double amount;
@@ -31,8 +33,8 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Secure Payment'),
-        backgroundColor: Colors.red.shade900,
+        title: Text(context.l10n.securePayment),
+        backgroundColor: AppTheme.brandFill(context),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -77,13 +79,13 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text('Amount to Pay:', style: TextStyle(fontSize: 16)),
+          Text(context.l10n.amountToPay, style: TextStyle(fontSize: 16)),
           Text(
             'EGP ${widget.amount.toStringAsFixed(2)}',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.red.shade900,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
         ],
@@ -95,7 +97,7 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
     return TextFormField(
       controller: _cardNumberController,
       decoration: _buildInputDecoration(
-        hintText: 'Card Number',
+        hintText: context.l10n.cardNumber,
         prefixIcon: Icon(_getCardIcon(), color: Colors.grey),
       ),
       keyboardType: TextInputType.number,
@@ -173,7 +175,7 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
           controller: _expiryController,
           decoration: _buildInputDecoration(
             hintText: 'MM/YY',
-            prefixIcon: Icon(Icons.calendar_today, color: Colors.red.shade900),
+            prefixIcon: Icon(Icons.calendar_today, color: Theme.of(context).colorScheme.primary),
           ),
           keyboardType: TextInputType.number,
           inputFormatters: [
@@ -204,7 +206,7 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
           controller: _cvvController,
           decoration: _buildInputDecoration(
             hintText: '•••',
-            prefixIcon: Icon(Icons.lock_outline, color: Colors.red.shade900),
+            prefixIcon: Icon(Icons.lock_outline, color: Theme.of(context).colorScheme.primary),
           ),
           keyboardType: TextInputType.number,
           inputFormatters: [
@@ -233,8 +235,8 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
         TextFormField(
           controller: _nameController,
           decoration: _buildInputDecoration(
-            hintText: 'Name on card',
-            prefixIcon: Icon(Icons.person_outline, color: Colors.red.shade900),
+            hintText: context.l10n.nameOnCard,
+            prefixIcon: Icon(Icons.person_outline, color: Theme.of(context).colorScheme.primary),
           ),
           textCapitalization: TextCapitalization.words,
           validator: (value) {
@@ -253,10 +255,10 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
-          color: Colors.black87,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
     );
@@ -281,7 +283,7 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.red.shade900),
+        borderSide: BorderSide(color: Theme.of(context).colorScheme.primary),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -289,7 +291,7 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.red.shade900),
+        borderSide: BorderSide(color: Theme.of(context).colorScheme.primary),
       ),
     );
   }
@@ -300,7 +302,7 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.red.shade900,
+          backgroundColor: AppTheme.brandFill(context),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -311,8 +313,7 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
             _showPaymentConfirmation();
           }
         },
-        child: const Text(
-          'Pay Now',
+        child: Text(context.l10n.payNow,
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
       ),
@@ -323,11 +324,10 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.lock_outline, size: 16, color: Colors.grey[600]),
+        Icon(Icons.lock_outline, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
         const SizedBox(width: 8),
-        Text(
-          'Secure Payment',
-          style: TextStyle(color: Colors.grey[600], fontSize: 14),
+        Text(context.l10n.securePayment,
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
         ),
       ],
     );
@@ -341,25 +341,23 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(15),
             ),
-            title: const Text('Confirm Payment'),
+            title: Text(context.l10n.confirmPayment),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Are you sure you want to proceed with this payment?',
+                Text(context.l10n.areYouSureYouWantToProceedWith,
                 ),
                 const SizedBox(height: 15),
                 Row(
                   children: [
-                    const Text(
-                      'Amount: ',
+                    Text(context.l10n.amount,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     Text(
                       'EGP ${widget.amount.toStringAsFixed(0)}',
                       style: TextStyle(
-                        color: Colors.red.shade900,
+                        color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -370,14 +368,13 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(
-                  'Cancel',
-                  style: TextStyle(color: Colors.grey[600]),
+                child: Text(context.l10n.cancel,
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red.shade900,
+                  backgroundColor: AppTheme.brandFill(context),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -386,7 +383,7 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
                   Navigator.pop(context);
                   _processPayment();
                 },
-                child: const Text('Confirm'),
+                child: Text(context.l10n.confirm),
               ),
             ],
           ),
@@ -476,22 +473,21 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
                   size: 70,
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Payment Successful!',
+                Text(context.l10n.paymentSuccessful,
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   'Your payment of EGP ${widget.amount.toStringAsFixed(0)} has been processed successfully.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
                 ),
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red.shade900,
+                      backgroundColor: AppTheme.brandFill(context),
                       padding: const EdgeInsets.symmetric(vertical: 15),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -501,7 +497,7 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
                       Navigator.pop(context);
                       Navigator.pop(context);
                     },
-                    child: const Text('Done', style: TextStyle(fontSize: 16)),
+                    child: Text(context.l10n.done, style: TextStyle(fontSize: 16)),
                   ),
                 ),
               ],

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../instructor/instructor_home.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class InstructorLoginPage extends StatefulWidget {
   const InstructorLoginPage({super.key});
@@ -41,13 +43,13 @@ class _InstructorLoginPageState extends State<InstructorLoginPage> {
     });
 
     if (!result.success) {
-      _showError(result.message ?? 'Invalid email or password');
+      _showError(result.localizedMessage(context.l10n));
       return;
     }
 
     if (result.userType != 'instructor') {
       await AuthService().signOut();
-      _showError('This is not an instructor account');
+      _showError(context.l10n.authNotInstructor);
       return;
     }
 
@@ -73,7 +75,7 @@ class _InstructorLoginPageState extends State<InstructorLoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -85,17 +87,16 @@ class _InstructorLoginPageState extends State<InstructorLoginPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Logo or Image
-                  Icon(Icons.school, size: 80, color: Colors.red.shade900),
+                  Icon(Icons.school, size: 80, color: Theme.of(context).colorScheme.primary),
                   const SizedBox(height: 32),
 
                   // Title
-                  Text(
-                    'Instructor Login',
+                  Text(context.l10n.instructorLogin,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
-                      color: Colors.red.shade900,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                   const SizedBox(height: 40),
@@ -104,7 +105,7 @@ class _InstructorLoginPageState extends State<InstructorLoginPage> {
                   TextFormField(
                     controller: _emailController,
                     decoration: InputDecoration(
-                      labelText: 'Email',
+                      labelText: context.l10n.email,
                       prefixIcon: const Icon(Icons.email),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -113,10 +114,10 @@ class _InstructorLoginPageState extends State<InstructorLoginPage> {
                     keyboardType: TextInputType.emailAddress,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your email';
+                        return context.l10n.validationEnterEmail;
                       }
                       if (!value.contains('@')) {
-                        return 'Please enter a valid email';
+                        return context.l10n.validationEnterValidEmail;
                       }
                       return null;
                     },
@@ -128,7 +129,7 @@ class _InstructorLoginPageState extends State<InstructorLoginPage> {
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      labelText: context.l10n.password,
                       prefixIcon: const Icon(Icons.lock),
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -148,7 +149,7 @@ class _InstructorLoginPageState extends State<InstructorLoginPage> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
+                        return context.l10n.validationEnterPassword;
                       }
                       return null;
                     },
@@ -161,7 +162,7 @@ class _InstructorLoginPageState extends State<InstructorLoginPage> {
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _login,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red.shade900,
+                        backgroundColor: AppTheme.brandFill(context),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -172,8 +173,7 @@ class _InstructorLoginPageState extends State<InstructorLoginPage> {
                               ? const CircularProgressIndicator(
                                 color: Colors.white,
                               )
-                              : const Text(
-                                'Login',
+                              : Text(context.l10n.login,
                                 style: TextStyle(fontSize: 16),
                               ),
                     ),
@@ -186,7 +186,7 @@ class _InstructorLoginPageState extends State<InstructorLoginPage> {
                     onPressed: () {
                       Navigator.pop(context);
                     },
-                    child: const Text('Back to Main Login'),
+                    child: Text(context.l10n.backToMainLogin),
                   ),
                 ],
               ),

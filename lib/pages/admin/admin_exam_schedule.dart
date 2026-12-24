@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class AdminExamSchedulePage extends StatefulWidget {
   const AdminExamSchedulePage({super.key});
@@ -115,7 +117,7 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
       print('DEBUG: Form not valid');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please fill all fields correctly!')),
+          SnackBar(content: Text(context.l10n.pleaseFillAllFieldsCorrectly)),
         );
       }
       return;
@@ -125,8 +127,8 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
       print('DEBUG: No courses available');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No courses available to add exam schedule!'),
+          SnackBar(
+            content: Text(context.l10n.noCoursesAvailableToAddExamSchedule),
           ),
         );
       }
@@ -151,7 +153,7 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
       if (selectedCourse.isEmpty) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Selected course not found!')),
+            SnackBar(content: Text(context.l10n.selectedCourseNotFound)),
           );
         }
         setState(() {
@@ -180,7 +182,7 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Exam schedule added successfully!')),
+          SnackBar(content: Text(context.l10n.examScheduleAddedSuccessfully)),
         );
       }
 
@@ -209,7 +211,7 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Exam schedule deleted successfully!')),
+          SnackBar(content: Text(context.l10n.examScheduleDeletedSuccessfully)),
         );
       }
 
@@ -231,7 +233,7 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
       child: Column(
         children: [
           TabBar(
-            labelColor: Colors.red.shade900,
+            labelColor: Theme.of(context).colorScheme.primary,
             tabs: const [
               Tab(text: 'View Schedules'),
               Tab(text: 'Add Schedule'),
@@ -259,7 +261,7 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
     }
 
     if (_examSchedules.isEmpty) {
-      return const Center(child: Text('No exam schedules found'));
+      return Center(child: Text(context.l10n.noExamSchedulesFound));
     }
 
     return RefreshIndicator(
@@ -336,16 +338,15 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Add New Exam Schedule',
+            Text(context.l10n.addNewExamSchedule,
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
 
             // Course Dropdown
             DropdownButtonFormField<String>(
-              decoration: const InputDecoration(
-                labelText: 'Select Course',
+              decoration: InputDecoration(
+                labelText: context.l10n.selectCourse,
                 border: OutlineInputBorder(),
               ),
               value:
@@ -377,8 +378,8 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
             TextFormField(
               controller: _examDateController,
               readOnly: true,
-              decoration: const InputDecoration(
-                labelText: 'Exam Date (YYYY-MM-DD)',
+              decoration: InputDecoration(
+                labelText: context.l10n.examDateYYYYMMDD,
                 border: OutlineInputBorder(),
               ),
               onTap: () async {
@@ -408,8 +409,8 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
             TextFormField(
               controller: _examTimeController,
               readOnly: true,
-              decoration: const InputDecoration(
-                labelText: 'Exam Time (HH:MM)',
+              decoration: InputDecoration(
+                labelText: context.l10n.examTimeHHMM,
                 border: OutlineInputBorder(),
               ),
               onTap: () async {
@@ -434,8 +435,8 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
             // Location Field
             TextFormField(
               controller: _examLocationController,
-              decoration: const InputDecoration(
-                labelText: 'Exam Location',
+              decoration: InputDecoration(
+                labelText: context.l10n.examLocation,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -450,8 +451,8 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
             // Duration Field
             TextFormField(
               controller: _examDurationController,
-              decoration: const InputDecoration(
-                labelText: 'Exam Duration (e.g., 2 hours)',
+              decoration: InputDecoration(
+                labelText: context.l10n.examDurationEG2Hours,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -469,14 +470,13 @@ class _AdminExamSchedulePageState extends State<AdminExamSchedulePage> {
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _addExamSchedule,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red.shade900,
+                  backgroundColor: AppTheme.brandFill(context),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
                 child:
                     _isLoading
                         ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text(
-                          'Add Exam Schedule',
+                        : Text(context.l10n.addExamSchedule,
                           style: TextStyle(fontSize: 16, color: Colors.white),
                         ),
               ),

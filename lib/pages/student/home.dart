@@ -15,6 +15,9 @@ import '../chat/chat_page.dart';
 import 'package:intl/intl.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:percent_indicator/percent_indicator.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../settings/settings_page.dart';
+import '../../theme/app_theme.dart';
 
 class HomePage extends StatefulWidget {
   final String? userType;
@@ -94,7 +97,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -102,8 +105,17 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications, color: Colors.black),
+            icon: const Icon(Icons.notifications),
             onPressed: () {},
+          ),
+          IconButton(
+            tooltip: context.l10n.openSettings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (BuildContext context) => const SettingsPage(),
+              ),
+            ),
           ),
         ],
       ),
@@ -112,7 +124,7 @@ class _HomePageState extends State<HomePage> {
           padding: EdgeInsets.zero,
           children: [
             DrawerHeader(
-              decoration: BoxDecoration(color: Colors.red.shade900),
+              decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -144,9 +156,9 @@ class _HomePageState extends State<HomePage> {
       ),
       body: _pages[_selectedIndex],
       bottomNavigationBar: CurvedNavigationBar(
-        backgroundColor: Colors.white,
-        color: Colors.red.shade900,
-        buttonBackgroundColor: Colors.red.shade900,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        color: Theme.of(context).colorScheme.primary,
+        buttonBackgroundColor: Theme.of(context).colorScheme.primary,
         height: 60,
         animationDuration: const Duration(milliseconds: 300),
         animationCurve: Curves.easeInOut,
@@ -227,9 +239,9 @@ class HomeContent extends StatelessWidget {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Colors.red.shade900, Colors.red.shade800],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                    colors: [Theme.of(context).colorScheme.primary, Colors.red.shade800],
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
                   ),
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
@@ -279,8 +291,7 @@ class HomeContent extends StatelessWidget {
                                       size: 20,
                                     ),
                                     const SizedBox(width: 5),
-                                    Text(
-                                      'Welcome Back!',
+                                    Text(context.l10n.welcomeBack2,
                                       style: TextStyle(
                                         color: Colors.white.withAlpha(200),
                                         fontSize: 14,
@@ -362,18 +373,21 @@ class HomeContent extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
                           _buildAcademicInfoItem(
+                            context,
                             'GPA',
                             studentData?['gpa']?.toString() ?? 'N/A',
                             Icons.school_rounded,
                             Colors.blue,
                           ),
                           _buildAcademicInfoItem(
+                            context,
                             'Credits',
                             studentData?['credits']?.toString() ?? 'N/A',
                             Icons.credit_score_rounded,
                             Colors.green,
                           ),
                           _buildAcademicInfoItem(
+                            context,
                             'Major',
                             studentData?['major']?.toString() ?? 'N/A',
                             Icons.book_rounded,
@@ -395,12 +409,11 @@ class HomeContent extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Quick Actions',
+                  Text(context.l10n.quickActions,
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   Container(
@@ -409,7 +422,7 @@ class HomeContent extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.red.shade50,
+                      color: AppTheme.softSurface(context),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -417,14 +430,13 @@ class HomeContent extends StatelessWidget {
                         Icon(
                           Icons.touch_app,
                           size: 16,
-                          color: Colors.red.shade900,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          'Tap to access',
+                        Text(context.l10n.tapToAccess,
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.red.shade900,
+                            color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -446,47 +458,47 @@ class HomeContent extends StatelessWidget {
                 childAspectRatio: 0.85,
                 children: [
                   _buildQuickActionCard(
+                    context,
                     'Schedule',
                     Icons.calendar_month_rounded,
                     Colors.blue,
-                    context,
-                    SchedulePage(userData: studentData),
+                                        SchedulePage(userData: studentData),
                   ),
                   _buildQuickActionCard(
+                    context,
                     'Attending',
                     Icons.fact_check_rounded,
                     Colors.green,
-                    context,
                     const AttendancePage(),
                   ),
                   _buildQuickActionCard(
+                    context,
                     'Register',
                     Icons.app_registration_rounded,
-                    Colors.red.shade900,
-                    context,
+                    Theme.of(context).colorScheme.primary,
                     CourseRegistration(
                       studentId: studentData?['id']?.toString(),
                     ),
                   ),
                   _buildQuickActionCard(
+                    context,
                     'Support',
                     Icons.support_agent_rounded,
                     Colors.teal,
-                    context,
-                    SupportHelpDeskPage(userData: studentData),
+                                        SupportHelpDeskPage(userData: studentData),
                   ),
                   _buildQuickActionCard(
+                    context,
                     'Payment',
                     Icons.payments_rounded,
                     Colors.orange,
-                    context,
                     const PaymentPage(),
                   ),
                   _buildQuickActionCard(
+                    context,
                     'Results',
                     Icons.grading_rounded,
                     Colors.purple,
-                    context,
                     const ResultsPage(),
                   ),
                 ],
@@ -505,16 +517,15 @@ class HomeContent extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.campaign_rounded,
-                        color: Colors.red.shade900,
+                        color: Theme.of(context).colorScheme.primary,
                         size: 24,
                       ),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Announcements',
+                      Text(context.l10n.announcements,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -531,11 +542,10 @@ class HomeContent extends StatelessWidget {
                     icon: Icon(
                       Icons.arrow_forward,
                       size: 16,
-                      color: Colors.red.shade900,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
-                    label: Text(
-                      'View All',
-                      style: TextStyle(color: Colors.red.shade900),
+                    label: Text(context.l10n.viewAll,
+                      style: TextStyle(color: Theme.of(context).colorScheme.primary),
                     ),
                   ),
                 ],
@@ -557,7 +567,7 @@ class HomeContent extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(20.0),
                       child: CircularProgressIndicator(
-                        color: Colors.red.shade900,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   );
@@ -573,7 +583,7 @@ class HomeContent extends StatelessWidget {
                           size: 48,
                         ),
                         const SizedBox(height: 10),
-                        const Text('Error loading announcements'),
+                        Text(context.l10n.errorLoadingAnnouncements),
                       ],
                     ),
                   );
@@ -591,7 +601,7 @@ class HomeContent extends StatelessWidget {
                             size: 48,
                           ),
                           const SizedBox(height: 10),
-                          const Text('No announcements available'),
+                          Text(context.l10n.noAnnouncementsAvailable),
                         ],
                       ),
                     ),
@@ -618,6 +628,7 @@ class HomeContent extends StatelessWidget {
                           return Column(
                             children: [
                               _buildAnnouncementCard(
+                                context,
                                 data['title'] ?? 'Untitled',
                                 data['content'] ?? '',
                                 formattedDate,
@@ -641,6 +652,7 @@ class HomeContent extends StatelessWidget {
   }
 
   Widget _buildAcademicInfoItem(
+    BuildContext context,
     String label,
     String value,
     IconData icon,
@@ -662,7 +674,7 @@ class HomeContent extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Colors.black87,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         Text(
@@ -674,10 +686,10 @@ class HomeContent extends StatelessWidget {
   }
 
   Widget _buildQuickActionCard(
+    BuildContext context,
     String title,
     IconData icon,
     Color color,
-    BuildContext context,
     Widget targetPage,
   ) {
     return Card(
@@ -696,8 +708,8 @@ class HomeContent extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [Colors.white, color.withAlpha(30)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
             ),
             borderRadius: BorderRadius.circular(15),
           ),
@@ -718,7 +730,7 @@ class HomeContent extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black87,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -730,6 +742,7 @@ class HomeContent extends StatelessWidget {
   }
 
   Widget _buildAnnouncementCard(
+    BuildContext context,
     String title,
     String content,
     String time, [
@@ -737,7 +750,7 @@ class HomeContent extends StatelessWidget {
   ]) {
     // Choose icon based on category
     IconData categoryIcon = Icons.announcement;
-    Color categoryColor = Colors.red.shade900;
+    Color categoryColor = Theme.of(context).colorScheme.primary;
 
     switch (category.toLowerCase()) {
       case 'academic':
@@ -758,7 +771,7 @@ class HomeContent extends StatelessWidget {
         break;
       default:
         categoryIcon = Icons.announcement;
-        categoryColor = Colors.red.shade900;
+        categoryColor = Theme.of(context).colorScheme.primary;
     }
 
     return Card(
@@ -786,10 +799,10 @@ class HomeContent extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 4),

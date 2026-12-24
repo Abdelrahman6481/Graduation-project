@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class LibraryResourcesPage extends StatelessWidget {
   const LibraryResourcesPage({super.key});
@@ -35,7 +37,7 @@ class LibraryResourcesPage extends StatelessWidget {
         "title": "Study Materials",
         "icon": Icons.description,
         "description": "Download course materials and study guides.",
-        "color": Colors.red.shade900,
+        "color": Theme.of(context).colorScheme.primary,
       },
       {
         "title": "Library Catalog",
@@ -46,12 +48,11 @@ class LibraryResourcesPage extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: AppBar(
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: AppTheme.brandFill(context),
         elevation: 0,
-        title: const Text(
-          'Library & Resources',
+        title: Text(context.l10n.libraryResources,
           style: TextStyle(color: Colors.white),
         ),
       ),
@@ -62,7 +63,7 @@ class LibraryResourcesPage extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.red.shade900,
+                color: Theme.of(context).colorScheme.primary,
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(30),
                   bottomRight: Radius.circular(30),
@@ -71,8 +72,7 @@ class LibraryResourcesPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Digital Library Resources',
+                  Text(context.l10n.digitalLibraryResources,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 24,
@@ -80,8 +80,7 @@ class LibraryResourcesPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    'Access all academic resources in one place',
+                  Text(context.l10n.accessAllAcademicResourcesInOnePlace,
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.8),
                       fontSize: 16,
@@ -90,7 +89,7 @@ class LibraryResourcesPage extends StatelessWidget {
                   const SizedBox(height: 20),
                   TextField(
                     decoration: InputDecoration(
-                      hintText: 'Search resources...',
+                      hintText: context.l10n.searchResources,
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
@@ -171,7 +170,7 @@ class LibraryResourcesPage extends StatelessWidget {
                 resource["description"],
                 style: TextStyle(
                   fontSize: 12,
-                  color: Colors.grey[600],
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 2,
@@ -240,13 +239,12 @@ class LibraryResourcesPage extends StatelessWidget {
                 resource["description"],
                 style: TextStyle(
                   fontSize: 16,
-                  color: Colors.grey[800],
+                  color: Theme.of(context).colorScheme.onSurface,
                   height: 1.5,
                 ),
               ),
               const SizedBox(height: 30),
-              const Text(
-                'How to access:',
+              Text(context.l10n.howToAccess,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -254,11 +252,10 @@ class LibraryResourcesPage extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'You can access these resources through your university account. '
-                'Login with your student ID and password to browse the full collection.',
+                context.l10n.resourcesAccessBody,
                 style: TextStyle(
                   fontSize: 16,
-                  color: Colors.grey[800],
+                  color: Theme.of(context).colorScheme.onSurface,
                   height: 1.5,
                 ),
               ),
@@ -277,8 +274,7 @@ class LibraryResourcesPage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                  child: const Text(
-                    'Access Resource',
+                  child: Text(context.l10n.accessResource,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,

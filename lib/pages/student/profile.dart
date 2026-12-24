@@ -3,6 +3,8 @@ import 'package:animate_do/animate_do.dart';
 import '../../services/auth_service.dart';
 import '../../services/firestore_service.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class ProfilePage extends StatefulWidget {
   final Map<String, dynamic>? studentData;
@@ -31,7 +33,7 @@ class _ProfilePageState extends State<ProfilePage> {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: Text('Edit Personal Information'),
+              title: Text(context.l10n.editPersonalInformation),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -39,7 +41,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     // Phone Field
                     IntlPhoneField(
                       decoration: InputDecoration(
-                        labelText: 'Phone Number',
+                        labelText: context.l10n.phoneNumber,
                         border: OutlineInputBorder(),
                       ),
                       initialValue: phone,
@@ -54,7 +56,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     TextField(
                       controller: _passwordController,
                       decoration: InputDecoration(
-                        labelText: 'New Password',
+                        labelText: context.l10n.newPassword,
                         border: OutlineInputBorder(),
                       ),
                       obscureText: true,
@@ -65,7 +67,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     TextField(
                       controller: _confirmPasswordController,
                       decoration: InputDecoration(
-                        labelText: 'Confirm Password',
+                        labelText: context.l10n.confirmPassword,
                         border: OutlineInputBorder(),
                       ),
                       obscureText: true,
@@ -76,13 +78,13 @@ class _ProfilePageState extends State<ProfilePage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 _isLoading
                     ? CircularProgressIndicator()
                     : ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red.shade900,
+                        backgroundColor: AppTheme.brandFill(context),
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () async {
@@ -92,8 +94,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             _passwordController.text.length < 6) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(
-                                'Password must be at least 6 characters',
+                              content: Text(context.l10n.passwordMustBeAtLeast6Characters,
                               ),
                             ),
                           );
@@ -104,7 +105,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             _passwordController.text !=
                                 _confirmPasswordController.text) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Passwords do not match')),
+                            SnackBar(content: Text(context.l10n.passwordsDoNotMatch)),
                           );
                           return;
                         }
@@ -155,7 +156,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           }
                         }
                       },
-                      child: Text('Save'),
+                      child: Text(context.l10n.save),
                     ),
               ],
             );
@@ -185,19 +186,19 @@ class _ProfilePageState extends State<ProfilePage> {
             : 0.0;
 
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.red.shade900),
+          icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.primary),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.edit, color: Colors.red.shade900),
+            icon: Icon(Icons.edit, color: Theme.of(context).colorScheme.primary),
             onPressed: () => _showEditDialog(context, phone),
-            tooltip: 'Edit Personal Information',
+            tooltip: context.l10n.editPersonalInformation,
           ),
         ],
       ),
@@ -234,7 +235,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: Colors.red.shade900,
+                              color: Theme.of(context).colorScheme.primary,
                               width: 3,
                             ),
                           ),
@@ -251,7 +252,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           child: Container(
                             padding: EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: Colors.red.shade900,
+                              color: Theme.of(context).colorScheme.primary,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -274,7 +275,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     SizedBox(height: 5),
                     Text(
                       '$major Student',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 16),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 16),
                     ),
                     SizedBox(height: 20),
                     Row(
@@ -299,8 +300,7 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Personal Information',
+                  Text(context.l10n.personalInformation,
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 20),
@@ -336,7 +336,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             child: Container(
                               padding: EdgeInsets.all(4),
                               decoration: BoxDecoration(
-                                color: Colors.red.shade900,
+                                color: Theme.of(context).colorScheme.primary,
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -376,7 +376,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.red.shade50,
+        color: AppTheme.softSurface(context),
         borderRadius: BorderRadius.circular(15),
       ),
       child: Column(
@@ -386,11 +386,11 @@ class _ProfilePageState extends State<ProfilePage> {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.red.shade900,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
           SizedBox(height: 5),
-          Text(title, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+          Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14)),
         ],
       ),
     );
@@ -420,7 +420,7 @@ class _ProfilePageState extends State<ProfilePage> {
         children: [
           Row(
             children: [
-              Icon(icon, color: Colors.red.shade900, size: 24),
+              Icon(icon, color: Theme.of(context).colorScheme.primary, size: 24),
               SizedBox(width: 10),
               Text(
                 title,
@@ -443,7 +443,7 @@ class _ProfilePageState extends State<ProfilePage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+          Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14)),
           Text(
             value,
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),

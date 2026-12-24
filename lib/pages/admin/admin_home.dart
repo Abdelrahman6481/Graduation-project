@@ -9,6 +9,9 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'admin_support_tickets.dart';
 import 'admin_finance.dart';
 import 'admin_exam_schedule.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../settings/settings_page.dart';
+import '../../theme/app_theme.dart';
 
 class AdminHomePage extends StatefulWidget {
   final Map<String, dynamic> admin;
@@ -605,7 +608,7 @@ class _AdminHomePageState extends State<AdminHomePage>
           .set(course);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Course added successfully!')),
+        SnackBar(content: Text(context.l10n.courseAddedSuccessfully)),
       );
 
       // Clear the form
@@ -637,7 +640,7 @@ class _AdminHomePageState extends State<AdminHomePage>
           .delete();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Course removed successfully!')),
+        SnackBar(content: Text(context.l10n.courseRemovedSuccessfully)),
       );
 
       // Refresh the course list
@@ -670,7 +673,7 @@ class _AdminHomePageState extends State<AdminHomePage>
           .add(announcement);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Announcement added successfully!')),
+        SnackBar(content: Text(context.l10n.announcementAddedSuccessfully)),
       );
 
       // Clear the form
@@ -700,7 +703,7 @@ class _AdminHomePageState extends State<AdminHomePage>
           .delete();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Announcement removed successfully!')),
+        SnackBar(content: Text(context.l10n.announcementRemovedSuccessfully)),
       );
 
       // Refresh the announcements list
@@ -718,7 +721,7 @@ class _AdminHomePageState extends State<AdminHomePage>
       await firestoreService.deleteStudent(studentId);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Student deleted successfully!')),
+        SnackBar(content: Text(context.l10n.studentDeletedSuccessfully)),
       );
 
       // Refresh the student list
@@ -735,14 +738,23 @@ class _AdminHomePageState extends State<AdminHomePage>
       context: context,
       builder:
           (context) => AlertDialog(
-            title: const Text('Delete Student'),
+            title: Text(context.l10n.deleteStudent),
             content: Text(
               'Are you sure you want to delete "${student['name']}"?\n\nThis will permanently remove the student and all their data including course registrations, attendance records, and submissions. This action cannot be undone.',
             ),
             actions: [
+              IconButton(
+                tooltip: context.l10n.openSettings,
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (BuildContext context) => const SettingsPage(),
+                  ),
+                ),
+              ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               TextButton(
                 onPressed: () {
@@ -750,7 +762,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                   _deleteStudent(student['id']);
                 },
                 style: TextButton.styleFrom(foregroundColor: Colors.red),
-                child: const Text('Delete'),
+                child: Text(context.l10n.delete),
               ),
             ],
           ),
@@ -761,16 +773,16 @@ class _AdminHomePageState extends State<AdminHomePage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Admin Dashboard'),
-        backgroundColor: Colors.red.shade900,
+        title: Text(context.l10n.adminDashboard),
+        backgroundColor: AppTheme.brandFill(context),
         foregroundColor: Colors.white,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout),
+            icon: Icon(Icons.logout),
             onPressed: () {
               Navigator.of(context).pushReplacementNamed('/prelogin');
             },
-            tooltip: 'Logout from admin account',
+            tooltip: context.l10n.logoutFromAdminAccount,
           ),
         ],
         bottom: TabBar(
@@ -779,17 +791,17 @@ class _AdminHomePageState extends State<AdminHomePage>
           unselectedLabelColor: Colors.white70,
           indicatorColor: Colors.white,
           isScrollable: true,
-          tabs: const [
-            Tab(text: 'Overview', icon: Icon(Icons.dashboard)),
-            Tab(text: 'Add Student', icon: Icon(Icons.person_add)),
+          tabs: [
+            Tab(text: context.l10n.overview, icon: Icon(Icons.dashboard)),
+            Tab(text: context.l10n.addStudent, icon: Icon(Icons.person_add)),
             Tab(text: 'Manage Students', icon: Icon(Icons.people)),
             Tab(text: 'Manage Courses', icon: Icon(Icons.book)),
-            Tab(text: 'Announcements', icon: Icon(Icons.announcement)),
-            Tab(text: 'Instructors', icon: Icon(Icons.school)),
+            Tab(text: context.l10n.announcements, icon: Icon(Icons.announcement)),
+            Tab(text: context.l10n.instructors, icon: Icon(Icons.school)),
             Tab(text: 'Support Tickets', icon: Icon(Icons.support)),
             Tab(text: 'Finance', icon: Icon(Icons.payments_outlined)),
             Tab(text: 'Pending Grades', icon: Icon(Icons.pending_actions)),
-            Tab(text: 'Exam Schedule', icon: Icon(Icons.calendar_today)),
+            Tab(text: context.l10n.examSchedule, icon: Icon(Icons.calendar_today)),
             Tab(text: 'Admins', icon: Icon(Icons.group)),
           ],
         ),
@@ -868,8 +880,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                       children: [
                         const Icon(Icons.people, size: 40, color: Colors.blue),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Total Students',
+                        Text(context.l10n.totalStudents,
                           style: TextStyle(fontSize: 16),
                         ),
                         const SizedBox(height: 8),
@@ -895,8 +906,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                       children: [
                         const Icon(Icons.block, size: 40, color: Colors.red),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Banned Students',
+                        Text(context.l10n.bannedStudents,
                           style: TextStyle(fontSize: 16),
                         ),
                         const SizedBox(height: 8),
@@ -928,8 +938,7 @@ class _AdminHomePageState extends State<AdminHomePage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Add New Student',
+            Text(context.l10n.addNewStudent,
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
@@ -937,8 +946,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // ID Field
             TextFormField(
               controller: _idController,
-              decoration: const InputDecoration(
-                labelText: 'Student ID (numeric)',
+              decoration: InputDecoration(
+                labelText: context.l10n.studentIDNumeric,
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -957,8 +966,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Name Field
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Full Name',
+              decoration: InputDecoration(
+                labelText: context.l10n.fullName,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -973,8 +982,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Email Field
             TextFormField(
               controller: _emailController,
-              decoration: const InputDecoration(
-                labelText: 'Email',
+              decoration: InputDecoration(
+                labelText: context.l10n.email,
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.emailAddress,
@@ -993,8 +1002,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Password Field
             TextFormField(
               controller: _passwordController,
-              decoration: const InputDecoration(
-                labelText: 'Password',
+              decoration: InputDecoration(
+                labelText: context.l10n.password,
                 border: OutlineInputBorder(),
               ),
               obscureText: true,
@@ -1012,8 +1021,8 @@ class _AdminHomePageState extends State<AdminHomePage>
 
             // Phone Field with Country Code
             IntlPhoneField(
-              decoration: const InputDecoration(
-                labelText: 'Phone Number',
+              decoration: InputDecoration(
+                labelText: context.l10n.phoneNumber,
                 border: OutlineInputBorder(),
               ),
               initialCountryCode: 'EG',
@@ -1029,8 +1038,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Address Field
             TextFormField(
               controller: _addressController,
-              decoration: const InputDecoration(
-                labelText: 'Address',
+              decoration: InputDecoration(
+                labelText: context.l10n.address,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -1044,13 +1053,13 @@ class _AdminHomePageState extends State<AdminHomePage>
 
             // Level Field (Dropdown)
             DropdownButtonFormField<String>(
-              decoration: const InputDecoration(
-                labelText: 'Level',
+              decoration: InputDecoration(
+                labelText: context.l10n.level,
                 border: OutlineInputBorder(),
               ),
               value:
                   _levelController.text.isEmpty ? null : _levelController.text,
-              hint: const Text('Select student level'),
+              hint: Text(context.l10n.selectStudentLevel),
               items:
                   ['1', '2', '3', '4'].map((String level) {
                     return DropdownMenuItem<String>(
@@ -1075,8 +1084,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Credits Field
             TextFormField(
               controller: _creditsController,
-              decoration: const InputDecoration(
-                labelText: 'Credits',
+              decoration: InputDecoration(
+                labelText: context.l10n.credits,
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -1095,8 +1104,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // College Name Field
             TextFormField(
               controller: _collegeNameController,
-              decoration: const InputDecoration(
-                labelText: 'College Name',
+              decoration: InputDecoration(
+                labelText: context.l10n.collegeName,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -1111,8 +1120,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Major Field
             TextFormField(
               controller: _majorController,
-              decoration: const InputDecoration(
-                labelText: 'Major',
+              decoration: InputDecoration(
+                labelText: context.l10n.major,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -1127,8 +1136,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // GPA Field
             TextFormField(
               controller: _gpaController,
-              decoration: const InputDecoration(
-                labelText: 'GPA (0.0-4.0)',
+              decoration: InputDecoration(
+                labelText: context.l10n.gpa0040,
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -1155,14 +1164,13 @@ class _AdminHomePageState extends State<AdminHomePage>
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _addStudent,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red.shade900,
+                  backgroundColor: AppTheme.brandFill(context),
                   foregroundColor: Colors.white,
                 ),
                 child:
                     _isLoading
                         ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text(
-                          'Add Student',
+                        : Text(context.l10n.addStudent,
                           style: TextStyle(fontSize: 16),
                         ),
               ),
@@ -1179,7 +1187,7 @@ class _AdminHomePageState extends State<AdminHomePage>
     }
 
     if (_students.isEmpty) {
-      return const Center(child: Text('No students found'));
+      return Center(child: Text(context.l10n.noStudentsFound));
     }
 
     return RefreshIndicator(
@@ -1198,7 +1206,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                 backgroundColor: Colors.grey.shade200,
                 child: Text(
                   student['name']?.substring(0, 1).toUpperCase() ?? 'S',
-                  style: TextStyle(color: Colors.red.shade900),
+                  style: TextStyle(color: Theme.of(context).colorScheme.primary),
                 ),
               ),
               title: Text(student['name'] ?? 'Unknown'),
@@ -1232,7 +1240,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                   IconButton(
                     icon: const Icon(Icons.delete, color: Colors.red),
                     onPressed: () => _showDeleteStudentDialog(student),
-                    tooltip: 'Delete Student',
+                    tooltip: context.l10n.deleteStudent,
                   ),
                 ],
               ),
@@ -1251,8 +1259,8 @@ class _AdminHomePageState extends State<AdminHomePage>
         children: [
           // Inner tab bar for Courses
           TabBar(
-            labelColor: Colors.red.shade900,
-            tabs: const [Tab(text: 'All Courses'), Tab(text: 'Add Course')],
+            labelColor: Theme.of(context).colorScheme.primary,
+            tabs: [Tab(text: 'All Courses'), Tab(text: context.l10n.addCourse)],
           ),
 
           // Inner tab views
@@ -1278,7 +1286,7 @@ class _AdminHomePageState extends State<AdminHomePage>
     }
 
     if (_courses.isEmpty) {
-      return const Center(child: Text('No courses found'));
+      return Center(child: Text(context.l10n.noCoursesFound));
     }
 
     return RefreshIndicator(
@@ -1294,7 +1302,7 @@ class _AdminHomePageState extends State<AdminHomePage>
             margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
             child: ExpansionTile(
               leading: CircleAvatar(
-                backgroundColor: Colors.red.shade900,
+                backgroundColor: AppTheme.brandFill(context),
                 foregroundColor: Colors.white,
                 child: Text(
                   course['code']?.substring(0, 2).toUpperCase() ?? 'C',
@@ -1315,20 +1323,20 @@ class _AdminHomePageState extends State<AdminHomePage>
                   IconButton(
                     icon: const Icon(Icons.person_add, color: Colors.blue),
                     onPressed: () => _showAssignCourseDialog(course),
-                    tooltip: 'Assign to Student',
+                    tooltip: context.l10n.assignToStudent,
                   ),
                   IconButton(
                     icon: const Icon(Icons.delete, color: Colors.red),
                     onPressed: () => _showRemoveCourseDialog(course),
-                    tooltip: 'Remove Course',
+                    tooltip: context.l10n.removeCourse,
                   ),
                 ],
               ),
               children: [
                 if (lectures.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(16.0),
-                    child: Text('No lectures scheduled yet'),
+                    child: Text(context.l10n.noLecturesScheduledYet),
                   )
                 else
                   ListView.builder(
@@ -1349,7 +1357,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                   padding: const EdgeInsets.all(8.0),
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.edit_calendar),
-                    label: const Text('Manage Lectures'),
+                    label: Text(context.l10n.manageLectures),
                     onPressed: () => _showManageLecturesDialog(course),
                   ),
                 ),
@@ -1369,8 +1377,7 @@ class _AdminHomePageState extends State<AdminHomePage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Add New Course',
+            Text(context.l10n.addNewCourse,
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
@@ -1378,8 +1385,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Course ID Field
             TextFormField(
               controller: _courseIdController,
-              decoration: const InputDecoration(
-                labelText: 'Course ID (numeric)',
+              decoration: InputDecoration(
+                labelText: context.l10n.courseIDNumeric,
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -1398,8 +1405,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Course Name Field
             TextFormField(
               controller: _courseNameController,
-              decoration: const InputDecoration(
-                labelText: 'Course Name',
+              decoration: InputDecoration(
+                labelText: context.l10n.courseName,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -1414,8 +1421,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Course Code Field
             TextFormField(
               controller: _courseCodeController,
-              decoration: const InputDecoration(
-                labelText: 'Course Code (e.g., CS101)',
+              decoration: InputDecoration(
+                labelText: context.l10n.courseCodeEGCS101,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -1430,8 +1437,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Credits Field
             TextFormField(
               controller: _courseCreditsController,
-              decoration: const InputDecoration(
-                labelText: 'Credits',
+              decoration: InputDecoration(
+                labelText: context.l10n.credits,
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -1471,8 +1478,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Prerequisites',
+                    Text(context.l10n.prerequisites,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -1488,7 +1494,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           isExpanded: true,
-                          hint: const Text('Select Prerequisites'),
+                          hint: Text(context.l10n.selectPrerequisites),
                           value:
                               _selectedPrerequisites.isNotEmpty
                                   ? _selectedPrerequisites.first
@@ -1537,12 +1543,12 @@ class _AdminHomePageState extends State<AdminHomePage>
 
             // Instructor Field
             DropdownButtonFormField<String>(
-              decoration: const InputDecoration(
-                labelText: 'Instructor',
+              decoration: InputDecoration(
+                labelText: context.l10n.instructor,
                 border: OutlineInputBorder(),
               ),
               value: _instructors.isNotEmpty ? _selectedInstructorId : null,
-              hint: const Text('Select an instructor'),
+              hint: Text(context.l10n.selectAnInstructor),
               items:
                   _instructors.map((instructor) {
                     return DropdownMenuItem<String>(
@@ -1578,8 +1584,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Description Field
             TextFormField(
               controller: _courseDescriptionController,
-              decoration: const InputDecoration(
-                labelText: 'Description',
+              decoration: InputDecoration(
+                labelText: context.l10n.description,
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -1593,13 +1599,11 @@ class _AdminHomePageState extends State<AdminHomePage>
             const SizedBox(height: 24),
 
             // Lectures Section
-            const Text(
-              'Lectures',
+            Text(context.l10n.lectures,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Add one or more lectures for this course (optional)',
+            Text(context.l10n.addOneOrMoreLecturesForThisCourse,
               style: TextStyle(fontSize: 14, color: Colors.grey),
             ),
             const SizedBox(height: 16),
@@ -1614,8 +1618,8 @@ class _AdminHomePageState extends State<AdminHomePage>
                     Expanded(
                       flex: 3,
                       child: DropdownButtonFormField<String>(
-                        decoration: const InputDecoration(
-                          labelText: 'Day',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.day,
                           border: OutlineInputBorder(),
                         ),
                         value: _selectedDay,
@@ -1640,8 +1644,8 @@ class _AdminHomePageState extends State<AdminHomePage>
                       flex: 3,
                       child: TextFormField(
                         controller: _lectureControllers[index]['time'],
-                        decoration: const InputDecoration(
-                          labelText: 'Time',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.time,
                           hintText: '9:00-10:30',
                           border: OutlineInputBorder(),
                         ),
@@ -1653,8 +1657,8 @@ class _AdminHomePageState extends State<AdminHomePage>
                       flex: 2,
                       child: TextFormField(
                         controller: _lectureControllers[index]['room'],
-                        decoration: const InputDecoration(
-                          labelText: 'Room',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.room,
                           hintText: 'A101',
                           border: OutlineInputBorder(),
                         ),
@@ -1680,7 +1684,7 @@ class _AdminHomePageState extends State<AdminHomePage>
             Center(
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.add),
-                label: const Text('Add Another Lecture'),
+                label: Text(context.l10n.addAnotherLecture),
                 onPressed: _addLectureRow,
               ),
             ),
@@ -1693,14 +1697,13 @@ class _AdminHomePageState extends State<AdminHomePage>
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _addCourse,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red.shade900,
+                  backgroundColor: AppTheme.brandFill(context),
                   foregroundColor: Colors.white,
                 ),
                 child:
                     _isLoading
                         ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text(
-                          'Add Course',
+                        : Text(context.l10n.addCourse,
                           style: TextStyle(fontSize: 16),
                         ),
               ),
@@ -1716,14 +1719,14 @@ class _AdminHomePageState extends State<AdminHomePage>
       context: context,
       builder:
           (context) => AlertDialog(
-            title: const Text('Remove Course'),
+            title: Text(context.l10n.removeCourse),
             content: Text(
               'Are you sure you want to remove "${course['name']}"? This action cannot be undone.',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               TextButton(
                 onPressed: () {
@@ -1731,7 +1734,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                   _removeCourse(course['id'].toString());
                 },
                 style: TextButton.styleFrom(foregroundColor: Colors.red),
-                child: const Text('Remove'),
+                child: Text(context.l10n.remove),
               ),
             ],
           ),
@@ -1764,21 +1767,19 @@ class _AdminHomePageState extends State<AdminHomePage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Add Course Lectures',
+          Text(context.l10n.addCourseLectures,
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Configure lecture schedule for courses',
+          Text(context.l10n.configureLectureScheduleForCourses,
             style: TextStyle(color: Colors.grey),
           ),
           const SizedBox(height: 24),
 
           // Course selection dropdown
           DropdownButtonFormField<String>(
-            decoration: const InputDecoration(
-              labelText: 'Select Course',
+            decoration: InputDecoration(
+              labelText: context.l10n.selectCourse,
               border: OutlineInputBorder(),
             ),
             items:
@@ -1800,9 +1801,8 @@ class _AdminHomePageState extends State<AdminHomePage>
           ),
 
           const SizedBox(height: 32),
-          const Center(
-            child: Text(
-              'Select a course from the dropdown to manage its lectures',
+          Center(
+            child: Text(context.l10n.selectACourseFromTheDropdownToManage,
               style: TextStyle(fontStyle: FontStyle.italic),
             ),
           ),
@@ -1817,7 +1817,7 @@ class _AdminHomePageState extends State<AdminHomePage>
     }
 
     if (_courses.isEmpty) {
-      return const Center(child: Text('No courses found'));
+      return Center(child: Text(context.l10n.noCoursesFound));
     }
 
     return ListView.builder(
@@ -1879,7 +1879,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                 const SizedBox(height: 8),
                 Text(
                   'Description: ${course['description'] ?? 'No description available'}',
-                  style: TextStyle(color: Colors.grey[700]),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 ),
                 if (course['lectures'] != null &&
                     (course['lectures'] as List).isNotEmpty)
@@ -1887,8 +1887,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 16),
-                      const Text(
-                        'Lecture Schedule:',
+                      Text(context.l10n.lectureSchedule,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -1925,7 +1924,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                     TextButton(
                       onPressed: () => _removeCourse(course['id'].toString()),
                       style: TextButton.styleFrom(foregroundColor: Colors.red),
-                      child: const Text('Remove'),
+                      child: Text(context.l10n.remove),
                     ),
                   ],
                 ),
@@ -1993,8 +1992,8 @@ class _AdminHomePageState extends State<AdminHomePage>
                               Expanded(
                                 flex: 3,
                                 child: DropdownButtonFormField<String>(
-                                  decoration: const InputDecoration(
-                                    labelText: 'Day',
+                                  decoration: InputDecoration(
+                                    labelText: context.l10n.day,
                                     border: OutlineInputBorder(),
                                   ),
                                   value: selectedDays[index],
@@ -2021,8 +2020,8 @@ class _AdminHomePageState extends State<AdminHomePage>
                                 child: TextFormField(
                                   controller:
                                       tempLectureControllers[index]['time'],
-                                  decoration: const InputDecoration(
-                                    labelText: 'Time',
+                                  decoration: InputDecoration(
+                                    labelText: context.l10n.time,
                                     hintText: '9:00-10:30',
                                     border: OutlineInputBorder(),
                                   ),
@@ -2035,8 +2034,8 @@ class _AdminHomePageState extends State<AdminHomePage>
                                 child: TextFormField(
                                   controller:
                                       tempLectureControllers[index]['room'],
-                                  decoration: const InputDecoration(
-                                    labelText: 'Room',
+                                  decoration: InputDecoration(
+                                    labelText: context.l10n.room,
                                     hintText: 'A101',
                                     border: OutlineInputBorder(),
                                   ),
@@ -2070,7 +2069,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                       Center(
                         child: OutlinedButton.icon(
                           icon: const Icon(Icons.add),
-                          label: const Text('Add Another Lecture'),
+                          label: Text(context.l10n.addAnotherLecture),
                           onPressed: () {
                             setState(() {
                               tempLectureControllers.add({
@@ -2092,7 +2091,7 @@ class _AdminHomePageState extends State<AdminHomePage>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 TextButton(
                   onPressed: () async {
@@ -2136,7 +2135,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                       Navigator.pop(context);
                     }
                   },
-                  child: const Text('Save'),
+                  child: Text(context.l10n.save),
                 ),
               ],
             );
@@ -2172,9 +2171,8 @@ class _AdminHomePageState extends State<AdminHomePage>
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: Text(
-                        'Select students to enroll in this course',
-                        style: TextStyle(color: Colors.grey[700]),
+                      child: Text(context.l10n.selectStudentsToEnrollInThisCourse,
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       ),
                     ),
                     const Divider(),
@@ -2213,7 +2211,7 @@ class _AdminHomePageState extends State<AdminHomePage>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.cancel),
                 ),
                 TextButton(
                   onPressed: () async {
@@ -2265,7 +2263,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                       );
                     }
                   },
-                  child: const Text('Enroll Selected Students'),
+                  child: Text(context.l10n.enrollSelectedStudents),
                 ),
               ],
             );
@@ -2281,7 +2279,7 @@ class _AdminHomePageState extends State<AdminHomePage>
       child: Column(
         children: [
           TabBar(
-            labelColor: Colors.red.shade900,
+            labelColor: Theme.of(context).colorScheme.primary,
             tabs: const [
               Tab(text: 'All Announcements'),
               Tab(text: 'Add Announcement'),
@@ -2309,7 +2307,7 @@ class _AdminHomePageState extends State<AdminHomePage>
     }
 
     if (_announcements.isEmpty) {
-      return const Center(child: Text('No announcements found'));
+      return Center(child: Text(context.l10n.noAnnouncementsFound));
     }
 
     return RefreshIndicator(
@@ -2356,11 +2354,10 @@ class _AdminHomePageState extends State<AdminHomePage>
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.red.shade100,
+                            color: AppTheme.softSurface(context),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Text(
-                            'URGENT',
+                          child: Text(context.l10n.urgent,
                             style: TextStyle(
                               color: Colors.red.shade800,
                               fontWeight: FontWeight.bold,
@@ -2406,7 +2403,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                     children: [
                       TextButton.icon(
                         icon: const Icon(Icons.delete, size: 18),
-                        label: const Text('Remove'),
+                        label: Text(context.l10n.remove),
                         style: TextButton.styleFrom(
                           foregroundColor: Colors.red,
                         ),
@@ -2432,8 +2429,7 @@ class _AdminHomePageState extends State<AdminHomePage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Create New Announcement',
+            Text(context.l10n.createNewAnnouncement,
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
@@ -2441,8 +2437,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Title Field
             TextFormField(
               controller: _announcementTitleController,
-              decoration: const InputDecoration(
-                labelText: 'Title',
+              decoration: InputDecoration(
+                labelText: context.l10n.title,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -2456,8 +2452,8 @@ class _AdminHomePageState extends State<AdminHomePage>
 
             // Category Dropdown
             DropdownButtonFormField<String>(
-              decoration: const InputDecoration(
-                labelText: 'Category',
+              decoration: InputDecoration(
+                labelText: context.l10n.category,
                 border: OutlineInputBorder(),
               ),
               value: _selectedAnnouncementCategory,
@@ -2479,8 +2475,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Content Field
             TextFormField(
               controller: _announcementContentController,
-              decoration: const InputDecoration(
-                labelText: 'Content',
+              decoration: InputDecoration(
+                labelText: context.l10n.content,
                 border: OutlineInputBorder(),
                 alignLabelWithHint: true,
               ),
@@ -2496,12 +2492,10 @@ class _AdminHomePageState extends State<AdminHomePage>
 
             // Urgent Checkbox
             CheckboxListTile(
-              title: const Text(
-                'Mark as Urgent',
+              title: Text(context.l10n.markAsUrgent,
                 style: TextStyle(fontSize: 16),
               ),
-              subtitle: const Text(
-                'Urgent announcements are highlighted for students',
+              subtitle: Text(context.l10n.urgentAnnouncementsAreHighlightedForStudents,
                 style: TextStyle(fontSize: 12),
               ),
               value: _isAnnouncementUrgent,
@@ -2511,7 +2505,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                 });
               },
               controlAffinity: ListTileControlAffinity.leading,
-              activeColor: Colors.red.shade900,
+              activeColor: Theme.of(context).colorScheme.primary,
             ),
             const SizedBox(height: 24),
 
@@ -2522,14 +2516,13 @@ class _AdminHomePageState extends State<AdminHomePage>
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _addAnnouncement,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red.shade900,
+                  backgroundColor: AppTheme.brandFill(context),
                   foregroundColor: Colors.white,
                 ),
                 child:
                     _isLoading
                         ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text(
-                          'Post Announcement',
+                        : Text(context.l10n.postAnnouncement,
                           style: TextStyle(fontSize: 16),
                         ),
               ),
@@ -2546,10 +2539,10 @@ class _AdminHomePageState extends State<AdminHomePage>
       child: Column(
         children: [
           TabBar(
-            labelColor: Colors.red.shade900,
-            tabs: const [
+            labelColor: Theme.of(context).colorScheme.primary,
+            tabs: [
               Tab(text: 'All Instructors'),
-              Tab(text: 'Add Instructor'),
+              Tab(text: context.l10n.addInstructor),
             ],
           ),
           Expanded(
@@ -2574,7 +2567,7 @@ class _AdminHomePageState extends State<AdminHomePage>
     }
 
     if (_instructors.isEmpty) {
-      return const Center(child: Text('No instructors found'));
+      return Center(child: Text(context.l10n.noInstructorsFound));
     }
 
     return RefreshIndicator(
@@ -2589,7 +2582,7 @@ class _AdminHomePageState extends State<AdminHomePage>
             margin: const EdgeInsets.only(bottom: 16),
             child: ExpansionTile(
               leading: CircleAvatar(
-                backgroundColor: Colors.red.shade900,
+                backgroundColor: AppTheme.brandFill(context),
                 foregroundColor: Colors.white,
                 child: Text(
                   instructor['name']?.substring(0, 1).toUpperCase() ?? 'I',
@@ -2612,7 +2605,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ListTile(
-                        title: const Text('Contact Information'),
+                        title: Text(context.l10n.contactInformation),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -2629,7 +2622,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                         ),
                       ),
                       const Divider(),
-                      const ListTile(title: Text('Assigned Courses')),
+                      ListTile(title: Text(context.l10n.assignedCourses)),
                       FutureBuilder<QuerySnapshot>(
                         future:
                             FirebaseFirestore.instance
@@ -2654,10 +2647,9 @@ class _AdminHomePageState extends State<AdminHomePage>
                           final courses = snapshot.data?.docs ?? [];
 
                           if (courses.isEmpty) {
-                            return const Padding(
+                            return Padding(
                               padding: EdgeInsets.all(16.0),
-                              child: Text(
-                                'No courses assigned to this instructor',
+                              child: Text(context.l10n.noCoursesAssignedToThisInstructor,
                               ),
                             );
                           }
@@ -2686,7 +2678,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                         children: [
                           TextButton.icon(
                             icon: const Icon(Icons.delete, size: 18),
-                            label: const Text('Remove Instructor'),
+                            label: Text(context.l10n.removeInstructor),
                             style: TextButton.styleFrom(
                               foregroundColor: Colors.red,
                             ),
@@ -2714,8 +2706,7 @@ class _AdminHomePageState extends State<AdminHomePage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Add New Instructor',
+            Text(context.l10n.addNewInstructor,
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
@@ -2723,8 +2714,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // ID Field
             TextFormField(
               controller: _instructorIdController,
-              decoration: const InputDecoration(
-                labelText: 'Instructor ID (numeric)',
+              decoration: InputDecoration(
+                labelText: context.l10n.instructorIDNumeric,
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -2743,8 +2734,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Name Field
             TextFormField(
               controller: _instructorNameController,
-              decoration: const InputDecoration(
-                labelText: 'Full Name',
+              decoration: InputDecoration(
+                labelText: context.l10n.fullName,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -2759,8 +2750,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Email Field
             TextFormField(
               controller: _instructorEmailController,
-              decoration: const InputDecoration(
-                labelText: 'Email',
+              decoration: InputDecoration(
+                labelText: context.l10n.email,
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.emailAddress,
@@ -2779,8 +2770,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Password Field
             TextFormField(
               controller: _instructorPasswordController,
-              decoration: const InputDecoration(
-                labelText: 'Password',
+              decoration: InputDecoration(
+                labelText: context.l10n.password,
                 border: OutlineInputBorder(),
               ),
               obscureText: true,
@@ -2798,8 +2789,8 @@ class _AdminHomePageState extends State<AdminHomePage>
 
             // Phone Field with Country Code
             IntlPhoneField(
-              decoration: const InputDecoration(
-                labelText: 'Phone Number',
+              decoration: InputDecoration(
+                labelText: context.l10n.phoneNumber,
                 border: OutlineInputBorder(),
               ),
               initialCountryCode: 'EG',
@@ -2814,8 +2805,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Address Field
             TextFormField(
               controller: _instructorAddressController,
-              decoration: const InputDecoration(
-                labelText: 'Address',
+              decoration: InputDecoration(
+                labelText: context.l10n.address,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -2830,8 +2821,8 @@ class _AdminHomePageState extends State<AdminHomePage>
             // Academic Degree Field
             TextFormField(
               controller: _instructorDegreeController,
-              decoration: const InputDecoration(
-                labelText: 'Academic Degree (e.g., Ph.D., Professor)',
+              decoration: InputDecoration(
+                labelText: context.l10n.academicDegreeEGPhDProfessor,
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
@@ -2843,16 +2834,14 @@ class _AdminHomePageState extends State<AdminHomePage>
             ),
             const SizedBox(height: 24),
 
-            const Text(
-              'Assign Courses',
+            Text(context.l10n.assignCourses,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
 
             // Course Selection
             if (_courses.isEmpty)
-              const Text(
-                'No courses available to assign',
+              Text(context.l10n.noCoursesAvailableToAssign,
                 style: TextStyle(
                   fontStyle: FontStyle.italic,
                   color: Colors.grey,
@@ -2874,7 +2863,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                     });
                   },
                   controlAffinity: ListTileControlAffinity.leading,
-                  activeColor: Colors.red.shade900,
+                  activeColor: Theme.of(context).colorScheme.primary,
                 );
               }).toList(),
 
@@ -2887,14 +2876,13 @@ class _AdminHomePageState extends State<AdminHomePage>
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _addInstructor,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red.shade900,
+                  backgroundColor: AppTheme.brandFill(context),
                   foregroundColor: Colors.white,
                 ),
                 child:
                     _isLoading
                         ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text(
-                          'Add Instructor',
+                        : Text(context.l10n.addInstructor,
                           style: TextStyle(fontSize: 16),
                         ),
               ),
@@ -2910,14 +2898,14 @@ class _AdminHomePageState extends State<AdminHomePage>
       context: context,
       builder:
           (context) => AlertDialog(
-            title: const Text('Delete Instructor'),
+            title: Text(context.l10n.deleteInstructor),
             content: Text(
               'Are you sure you want to delete "${instructor['name']}"?\n\nThis will permanently remove the instructor from the system. Any courses assigned to this instructor will need to be reassigned.',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               TextButton(
                 onPressed: () {
@@ -2925,7 +2913,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                   _deleteInstructor(instructor['id']);
                 },
                 style: TextButton.styleFrom(foregroundColor: Colors.red),
-                child: const Text('Delete'),
+                child: Text(context.l10n.delete),
               ),
             ],
           ),
@@ -3030,9 +3018,8 @@ class _AdminHomePageState extends State<AdminHomePage>
     }
 
     if (_pendingGrades.isEmpty) {
-      return const Center(
-        child: Text(
-          'No pending grades to review',
+      return Center(
+        child: Text(context.l10n.noPendingGradesToReview,
           style: TextStyle(fontSize: 18),
         ),
       );
@@ -3045,13 +3032,11 @@ class _AdminHomePageState extends State<AdminHomePage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Pending Grade Submissions',
+            Text(context.l10n.pendingGradeSubmissions,
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Review and approve grade submissions from instructors',
+            Text(context.l10n.reviewAndApproveGradeSubmissionsFromInstructors,
               style: TextStyle(fontSize: 16, color: Colors.grey),
             ),
             const SizedBox(height: 24),
@@ -3085,7 +3070,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                           'Date: ${DateFormat('MMM d, yyyy - h:mm a').format(submissionDate)}',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey[600],
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -3096,8 +3081,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Student Grades',
+                            Text(context.l10n.studentGrades,
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -3112,20 +3096,20 @@ class _AdminHomePageState extends State<AdminHomePage>
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 TextButton.icon(
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.close,
                                     color: Colors.red,
                                   ),
-                                  label: const Text('Reject'),
+                                  label: Text(context.l10n.reject),
                                   style: TextButton.styleFrom(
                                     foregroundColor: Colors.red,
                                   ),
                                   onPressed: () => _rejectGrade(grade['id']),
                                 ),
-                                const SizedBox(width: 16),
+                                SizedBox(width: 16),
                                 ElevatedButton.icon(
-                                  icon: const Icon(Icons.check),
-                                  label: const Text('Approve'),
+                                  icon: Icon(Icons.check),
+                                  label: Text(context.l10n.approve),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.green,
                                     foregroundColor: Colors.white,
@@ -3150,7 +3134,7 @@ class _AdminHomePageState extends State<AdminHomePage>
 
   List<Widget> _buildGradesList(dynamic grades) {
     if (grades is! Map) {
-      return [const Text('No grade data available')];
+      return [Text(context.l10n.noGradeDataAvailable)];
     }
 
     final widgets = <Widget>[];
@@ -3161,13 +3145,13 @@ class _AdminHomePageState extends State<AdminHomePage>
 
       widgets.add(
         DataTable(
-          columns: const [
-            DataColumn(label: Text('ID')),
-            DataColumn(label: Text('Name')),
+          columns: [
+            DataColumn(label: Text(context.l10n.id)),
+            DataColumn(label: Text(context.l10n.name)),
             DataColumn(label: Text('Midterm')),
             DataColumn(label: Text('Final')),
-            DataColumn(label: Text('Assignments')),
-            DataColumn(label: Text('Total')),
+            DataColumn(label: Text(context.l10n.assignments)),
+            DataColumn(label: Text(context.l10n.total)),
           ],
           rows:
               studentGrades.map<DataRow>((student) {
@@ -3223,8 +3207,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Add New Admin',
+                    Text(context.l10n.addNewAdmin,
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -3235,8 +3218,8 @@ class _AdminHomePageState extends State<AdminHomePage>
                     // Admin Name Field
                     TextFormField(
                       controller: _adminNameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Admin Name',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.adminName,
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) {
@@ -3251,8 +3234,8 @@ class _AdminHomePageState extends State<AdminHomePage>
                     // Admin Email Field
                     TextFormField(
                       controller: _adminEmailController,
-                      decoration: const InputDecoration(
-                        labelText: 'Admin Email',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.adminEmail,
                         border: OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.emailAddress,
@@ -3271,8 +3254,8 @@ class _AdminHomePageState extends State<AdminHomePage>
                     // Admin Password Field
                     TextFormField(
                       controller: _adminPasswordController,
-                      decoration: const InputDecoration(
-                        labelText: 'Admin Password',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.adminPassword,
                         border: OutlineInputBorder(),
                       ),
                       obscureText: true,
@@ -3290,8 +3273,8 @@ class _AdminHomePageState extends State<AdminHomePage>
 
                     // Admin Phone Field with Country Code
                     IntlPhoneField(
-                      decoration: const InputDecoration(
-                        labelText: 'Admin Phone Number',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.adminPhoneNumber,
                         border: OutlineInputBorder(),
                       ),
                       initialCountryCode: 'EG',
@@ -3306,8 +3289,8 @@ class _AdminHomePageState extends State<AdminHomePage>
                     // Admin Address Field
                     TextFormField(
                       controller: _adminAddressController,
-                      decoration: const InputDecoration(
-                        labelText: 'Admin Address',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.adminAddress,
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) {
@@ -3326,7 +3309,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _addAdmin,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red.shade900,
+                          backgroundColor: AppTheme.brandFill(context),
                           foregroundColor: Colors.white,
                         ),
                         child:
@@ -3334,8 +3317,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                                 ? const CircularProgressIndicator(
                                   color: Colors.white,
                                 )
-                                : const Text(
-                                  'Add Admin',
+                                : Text(context.l10n.addAdmin,
                                   style: TextStyle(fontSize: 16),
                                 ),
                       ),
@@ -3349,8 +3331,7 @@ class _AdminHomePageState extends State<AdminHomePage>
           const SizedBox(height: 32),
 
           // Existing Admins List
-          const Text(
-            'Existing Admins',
+          Text(context.l10n.existingAdmins,
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
@@ -3358,10 +3339,10 @@ class _AdminHomePageState extends State<AdminHomePage>
           if (_isLoading)
             const Center(child: CircularProgressIndicator())
           else if (_admins.isEmpty)
-            const Card(
+            Card(
               child: Padding(
                 padding: EdgeInsets.all(16.0),
-                child: Text('No admins found'),
+                child: Text(context.l10n.noAdminsFound),
               ),
             )
           else
@@ -3392,7 +3373,7 @@ class _AdminHomePageState extends State<AdminHomePage>
                           Text(
                             'Last Login: ${DateFormat('yyyy-MM-dd HH:mm').format((admin['lastLogin'] as Timestamp).toDate())}',
                             style: TextStyle(
-                              color: Colors.grey[600],
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                               fontSize: 12,
                             ),
                           ),

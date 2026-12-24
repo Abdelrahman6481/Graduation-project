@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../dashboard_user.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// Staff: read the announcement feed and publish a new one.
 ///
@@ -42,7 +43,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
           (context) => StatefulBuilder(
             builder:
                 (context, setDialogState) => AlertDialog(
-                  title: const Text('New announcement'),
+                  title: Text(context.l10n.newAnnouncement),
                   content: SizedBox(
                     width: 520,
                     child: SingleChildScrollView(
@@ -51,8 +52,8 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                         children: [
                           TextField(
                             controller: titleController,
-                            decoration: const InputDecoration(
-                              labelText: 'Title',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.title,
                               border: OutlineInputBorder(),
                             ),
                           ),
@@ -60,16 +61,16 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                           TextField(
                             controller: contentController,
                             maxLines: 5,
-                            decoration: const InputDecoration(
-                              labelText: 'Content',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.content,
                               border: OutlineInputBorder(),
                             ),
                           ),
                           const SizedBox(height: 12),
                           DropdownButtonFormField<String>(
                             initialValue: category,
-                            decoration: const InputDecoration(
-                              labelText: 'Category',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.category,
                               border: OutlineInputBorder(),
                             ),
                             items:
@@ -88,7 +89,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                           ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('Mark as urgent'),
+                            title: Text(context.l10n.markAsUrgent2),
                             value: urgent,
                             onChanged:
                                 (value) => setDialogState(() {
@@ -102,11 +103,11 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.cancel),
                     ),
                     FilledButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Publish'),
+                      child: Text(context.l10n.publish),
                     ),
                   ],
                 ),
@@ -126,7 +127,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Announcement published')),
+          SnackBar(content: Text(context.l10n.announcementPublished)),
         );
       }
     }
@@ -139,16 +140,16 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
       context: context,
       builder:
           (context) => AlertDialog(
-            title: const Text('Delete announcement?'),
-            content: const Text('It disappears from the app for everyone.'),
+            title: Text(context.l10n.deleteAnnouncement),
+            content: Text(context.l10n.itDisappearsFromTheAppForEveryone),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Delete'),
+                child: Text(context.l10n.delete),
               ),
             ],
           ),
@@ -167,7 +168,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _create,
         icon: const Icon(Icons.campaign_outlined),
-        label: const Text('New announcement'),
+        label: Text(context.l10n.newAnnouncement),
       ),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream:
@@ -186,11 +187,11 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
           }
           final docs = snapshot.data!.docs;
           if (docs.isEmpty) {
-            return const Center(child: Text('No announcements yet.'));
+            return Center(child: Text(context.l10n.noAnnouncementsYet));
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 24, 24, 96),
             itemCount: docs.length,
             separatorBuilder: (_, __) => const Divider(height: 1),
             itemBuilder: (context, index) {
@@ -212,7 +213,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                 ),
                 isThreeLine: true,
                 trailing: IconButton(
-                  tooltip: 'Delete',
+                  tooltip: context.l10n.delete,
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => _delete(docs[index].id),
                 ),

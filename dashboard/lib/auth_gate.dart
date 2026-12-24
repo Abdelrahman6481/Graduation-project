@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'dashboard_shell.dart';
 import 'dashboard_user.dart';
 import 'login_page.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// Watches the Firebase Auth session and decides what to show: the login page,
 /// a "no role" message, or the dashboard for the signed-in account's role.
@@ -61,11 +62,11 @@ class _NoRolePage extends StatelessWidget {
             const SizedBox(height: 16),
             Text('$email is not set up as a CIC Hub user yet.'),
             const SizedBox(height: 8),
-            const Text('Ask an administrator to finish the account setup.'),
+            Text(context.l10n.askAnAdministratorToFinishTheAccountSetup),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => FirebaseAuth.instance.signOut(),
-              child: const Text('Sign out'),
+              child: Text(context.l10n.signOut),
             ),
           ],
         ),

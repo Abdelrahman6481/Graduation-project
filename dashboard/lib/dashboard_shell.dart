@@ -11,9 +11,14 @@ import 'pages/my_records_page.dart';
 import 'pages/overview_page.dart';
 import 'pages/students_page.dart';
 import 'pages/support_tickets_page.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
+
+import 'settings_dialog.dart';
 
 class _Tab {
-  final String label;
+  /// The label is a function of the localisations, not a fixed string, so the
+  /// rail follows the language the user picked.
+  final String Function(AppLocalizations l10n) label;
   final IconData icon;
   final Widget page;
 
@@ -38,29 +43,43 @@ class _DashboardShellState extends State<DashboardShell> {
   List<_Tab> get _tabs {
     final DashboardUser user = widget.user;
     final List<_Tab> tabs = <_Tab>[
-      _Tab('Overview', Icons.dashboard_outlined, OverviewPage(user: user)),
-      _Tab('Courses', Icons.menu_book_outlined, CoursesPage(user: user)),
+      _Tab(
+        (AppLocalizations l10n) => l10n.overview,
+        Icons.dashboard_outlined,
+        OverviewPage(user: user),
+      ),
+      _Tab(
+        (AppLocalizations l10n) => l10n.courses,
+        Icons.menu_book_outlined,
+        CoursesPage(user: user),
+      ),
     ];
 
     if (user.isAdmin) {
-      tabs.add(_Tab('Students', Icons.people_outline, StudentsPage(user: user)));
       tabs.add(
         _Tab(
-          'Approvals',
+          (AppLocalizations l10n) => l10n.students,
+          Icons.people_outline,
+          StudentsPage(user: user),
+        ),
+      );
+      tabs.add(
+        _Tab(
+          (AppLocalizations l10n) => l10n.approvals,
           Icons.fact_check_outlined,
           ApprovalsPage(user: user),
         ),
       );
       tabs.add(
         _Tab(
-          'Exams',
+          (AppLocalizations l10n) => l10n.exams,
           Icons.event_note_outlined,
           ExamSchedulesPage(user: user),
         ),
       );
       tabs.add(
         _Tab(
-          'Tickets',
+          (AppLocalizations l10n) => l10n.tickets,
           Icons.confirmation_number_outlined,
           SupportTicketsPage(user: user),
         ),
@@ -73,7 +92,7 @@ class _DashboardShellState extends State<DashboardShell> {
     if (user.isAdmin || user.isInstructor) {
       tabs.add(
         _Tab(
-          'Attendance',
+          (AppLocalizations l10n) => l10n.attendance,
           Icons.how_to_reg_outlined,
           AttendancePage(user: user),
         ),
@@ -83,7 +102,7 @@ class _DashboardShellState extends State<DashboardShell> {
     if (user.isAdmin || user.isInstructor) {
       tabs.add(
         _Tab(
-          'Announcements',
+          (AppLocalizations l10n) => l10n.announcements,
           Icons.campaign_outlined,
           AnnouncementsPage(user: user),
         ),
@@ -92,7 +111,11 @@ class _DashboardShellState extends State<DashboardShell> {
 
     if (user.isStudent) {
       tabs.add(
-        _Tab('My records', Icons.receipt_long_outlined, MyRecordsPage(user: user)),
+        _Tab(
+          (AppLocalizations l10n) => l10n.myRecords,
+          Icons.receipt_long_outlined,
+          MyRecordsPage(user: user),
+        ),
       );
     }
 
@@ -116,7 +139,12 @@ class _DashboardShellState extends State<DashboardShell> {
             ),
           ),
           IconButton(
-            tooltip: 'Sign out',
+            tooltip: context.l10n.settings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => showDashboardSettings(context),
+          ),
+          IconButton(
+            tooltip: context.l10n.signOut,
             icon: const Icon(Icons.logout),
             onPressed: () => FirebaseAuth.instance.signOut(),
           ),
@@ -136,7 +164,7 @@ class _DashboardShellState extends State<DashboardShell> {
                     .map(
                       (tab) => NavigationRailDestination(
                         icon: Icon(tab.icon),
-                        label: Text(tab.label),
+                        label: Text(tab.label(context.l10n)),
                       ),
                     )
                     .toList(),

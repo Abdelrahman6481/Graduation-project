@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../models/submission_state.dart';
 import '../../services/assignment_service.dart';
+import 'package:cic_hub/l10n/l10n.dart';
 
 /// Student: the assignments of one course, and submitting work for them.
 class StudentAssignmentsPage extends StatefulWidget {
@@ -53,16 +54,16 @@ class _StudentAssignmentsPageState extends State<StudentAssignmentsPage> {
                 TextField(
                   controller: textController,
                   maxLines: 5,
-                  decoration: const InputDecoration(
-                    labelText: 'Your answer',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.yourAnswer,
                     border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: urlController,
-                  decoration: const InputDecoration(
-                    labelText: 'Link to your work (optional)',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.linkToYourWorkOptional,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -71,11 +72,11 @@ class _StudentAssignmentsPageState extends State<StudentAssignmentsPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Submit'),
+                child: Text(context.l10n.submit),
               ),
             ],
           ),
@@ -93,7 +94,7 @@ class _StudentAssignmentsPageState extends State<StudentAssignmentsPage> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Submitted')),
+          SnackBar(content: Text(context.l10n.submitted)),
         );
       }
     }
@@ -116,7 +117,7 @@ class _StudentAssignmentsPageState extends State<StudentAssignmentsPage> {
           }
           final assignments = snapshot.data!;
           if (assignments.isEmpty) {
-            return const Center(child: Text('No assignments yet.'));
+            return Center(child: Text(context.l10n.noAssignmentsYet));
           }
 
           return ListView.builder(
@@ -150,7 +151,7 @@ class _StudentAssignmentsPageState extends State<StudentAssignmentsPage> {
                       ),
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -160,7 +161,7 @@ class _StudentAssignmentsPageState extends State<StudentAssignmentsPage> {
                                 Text(assignment['description'].toString()),
                               const SizedBox(height: 12),
                               if (submission == null)
-                                const Text('Not submitted yet.')
+                                Text(context.l10n.notSubmittedYet)
                               else
                                 Text(
                                   graded
@@ -170,7 +171,7 @@ class _StudentAssignmentsPageState extends State<StudentAssignmentsPage> {
                                 ),
                               const SizedBox(height: 12),
                               Align(
-                                alignment: Alignment.centerLeft,
+                                alignment: AlignmentDirectional.centerStart,
                                 child: FilledButton.icon(
                                   onPressed: () => _submit(assignment, submission),
                                   icon: const Icon(Icons.upload_file, size: 18),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../services/firestore_service.dart';
 import '../../services/student_directory.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class GradeEntryForm extends StatefulWidget {
   final Map<String, dynamic> course;
@@ -117,8 +119,8 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
   Future<void> _saveGrades() async {
     if (_selectedStudentId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a student'),
+        SnackBar(
+          content: Text(context.l10n.pleaseSelectAStudent),
           backgroundColor: Colors.red,
         ),
       );
@@ -152,8 +154,8 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Grades saved successfully!'),
+          SnackBar(
+            content: Text(context.l10n.gradesSavedSuccessfully),
             backgroundColor: Colors.green,
           ),
         );
@@ -185,10 +187,10 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
 
   Widget _buildStudentSelector() {
     if (_students.isEmpty) {
-      return const Card(
+      return Card(
         child: Padding(
           padding: EdgeInsets.all(16.0),
-          child: Text('No students enrolled in this course'),
+          child: Text(context.l10n.noStudentsEnrolledInThisCourse),
         ),
       );
     }
@@ -200,8 +202,7 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Select Student',
+            Text(context.l10n.selectStudent,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -213,7 +214,7 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
                   vertical: 8,
                 ),
               ),
-              hint: const Text('Select a student'),
+              hint: Text(context.l10n.selectAStudent),
               value: _selectedStudentId,
               items:
                   _students.map((student) {
@@ -263,9 +264,8 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
 
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Loaded existing grades for this student',
+                          SnackBar(
+                            content: Text(context.l10n.loadedExistingGradesForThisStudent,
                             ),
                             backgroundColor: Colors.blue,
                           ),
@@ -288,28 +288,27 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
     return Card(
       elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Semester Information',
+            Text(context.l10n.semesterInformation,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    decoration: const InputDecoration(
-                      labelText: 'Semester',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.semester,
                       border: OutlineInputBorder(),
                     ),
                     value: _selectedSemester,
-                    items: const [
-                      DropdownMenuItem(value: 'Fall', child: Text('Fall')),
-                      DropdownMenuItem(value: 'Spring', child: Text('Spring')),
-                      DropdownMenuItem(value: 'Summer', child: Text('Summer')),
+                    items: [
+                      DropdownMenuItem(value: 'Fall', child: Text(context.l10n.semesterFall)),
+                      DropdownMenuItem(value: 'Spring', child: Text(context.l10n.semesterSpring)),
+                      DropdownMenuItem(value: 'Summer', child: Text(context.l10n.semesterSummer)),
                     ],
                     onChanged: (value) {
                       if (value != null) {
@@ -323,8 +322,8 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: 'Academic Year',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.academicYear,
                       border: OutlineInputBorder(),
                     ),
                     initialValue: _currentYear.toString(),
@@ -348,8 +347,7 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Grade Components',
+            Text(context.l10n.gradeComponents,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -396,8 +394,8 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
             // Notes
             TextFormField(
               controller: _notesController,
-              decoration: const InputDecoration(
-                labelText: 'Notes (optional)',
+              decoration: InputDecoration(
+                labelText: context.l10n.notesOptional,
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -436,16 +434,14 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Grade Summary',
+            Text(context.l10n.gradeSummary,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Total Grade:',
+                Text(context.l10n.totalGrade,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 Text(
@@ -461,8 +457,7 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Letter Grade:',
+                Text(context.l10n.letterGrade,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 Container(
@@ -508,15 +503,14 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
             height: 50,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red.shade900,
+                backgroundColor: AppTheme.brandFill(context),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
               onPressed: _selectedStudentId == null ? null : _saveGrades,
-              child: const Text(
-                'Save Grades',
+              child: Text(context.l10n.saveGrades,
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
@@ -536,8 +530,7 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
               ),
               onPressed:
                   _selectedStudentId == null ? null : _submitGradesForApproval,
-              child: const Text(
-                'Submit to Admin',
+              child: Text(context.l10n.submitToAdmin,
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
@@ -550,8 +543,8 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
   Future<void> _submitGradesForApproval() async {
     if (_selectedStudentId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a student'),
+        SnackBar(
+          content: Text(context.l10n.pleaseSelectAStudent),
           backgroundColor: Colors.red,
         ),
       );
@@ -610,9 +603,8 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Grades submitted to admin for approval!',
+          SnackBar(
+            content: Text(context.l10n.gradesSubmittedToAdminForApproval,
               style: TextStyle(fontSize: 16),
             ),
             backgroundColor: Colors.green,
@@ -641,7 +633,7 @@ class _GradeEntryFormState extends State<GradeEntryForm> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Grade Entry - ${widget.course['name']}'),
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: AppTheme.brandFill(context),
         foregroundColor: Colors.white,
       ),
       body:

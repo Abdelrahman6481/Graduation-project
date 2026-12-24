@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:intl/intl.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class AnnouncementsPage extends StatefulWidget {
   const AnnouncementsPage({super.key});
@@ -99,7 +101,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -110,7 +112,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
           _isLoading
               ? SliverFillRemaining(
                 child: Center(
-                  child: CircularProgressIndicator(color: Colors.red.shade900),
+                  child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
                 ),
               )
               : _buildAnnouncementsList(),
@@ -121,9 +123,9 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
           // Navigate to admin panel for announcement creation
           Navigator.pop(context);
         },
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: AppTheme.brandFill(context),
         icon: const Icon(Icons.arrow_back, color: Colors.white),
-        label: const Text('Back', style: TextStyle(color: Colors.white)),
+        label: Text(context.l10n.back, style: TextStyle(color: Colors.white)),
       ),
     );
   }
@@ -133,11 +135,10 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
       expandedHeight: 140,
       floating: false,
       pinned: true,
-      backgroundColor: Colors.red.shade900,
+      backgroundColor: AppTheme.brandFill(context),
       flexibleSpace: FlexibleSpaceBar(
-        titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
-        title: const Text(
-          'Announcements',
+        titlePadding: const EdgeInsetsDirectional.only(start: 20, bottom: 16),
+        title: Text(context.l10n.announcements,
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -147,9 +148,9 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
         background: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [Colors.red.shade800, Colors.red.shade900],
+              begin: AlignmentDirectional.topEnd,
+              end: AlignmentDirectional.bottomStart,
+              colors: [Colors.red.shade800, Theme.of(context).colorScheme.primary],
             ),
           ),
           child: Stack(
@@ -206,7 +207,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
         child: TextField(
           controller: _searchController,
           decoration: InputDecoration(
-            hintText: 'Search announcements...',
+            hintText: context.l10n.searchAnnouncements,
             prefixIcon: const Icon(Icons.search, color: Colors.grey),
             suffixIcon: IconButton(
               icon: const Icon(Icons.clear, color: Colors.grey),
@@ -231,7 +232,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(30),
-              borderSide: BorderSide(color: Colors.red.shade900),
+              borderSide: BorderSide(color: Theme.of(context).colorScheme.primary),
             ),
           ),
           onChanged: (value) => setState(() {}),
@@ -250,7 +251,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
         itemBuilder: (context, index) {
           final category = _categories[index];
           return Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: FilterChip(
               label: Text(category),
               selected: _selectedFilter == category,
@@ -259,14 +260,14 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                   _selectedFilter = selected ? category : 'All';
                 });
               },
-              backgroundColor: Colors.white,
-              selectedColor: Colors.red.shade50,
-              checkmarkColor: Colors.red.shade900,
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+              selectedColor: AppTheme.softSurface(context),
+              checkmarkColor: Theme.of(context).colorScheme.primary,
               labelStyle: TextStyle(
                 color:
                     _selectedFilter == category
-                        ? Colors.red.shade900
-                        : Colors.black87,
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.onSurface,
                 fontWeight:
                     _selectedFilter == category
                         ? FontWeight.bold
@@ -278,7 +279,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                 side: BorderSide(
                   color:
                       _selectedFilter == category
-                          ? Colors.red.shade900
+                          ? Theme.of(context).colorScheme.primary
                           : Colors.grey.shade300,
                 ),
               ),
@@ -302,17 +303,15 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                 color: Colors.grey[400],
               ),
               const SizedBox(height: 16),
-              Text(
-                'No announcements found',
+              Text(context.l10n.noAnnouncementsFound,
                 style: TextStyle(
                   fontSize: 20,
-                  color: Colors.grey[600],
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                'Try adjusting your filters or search terms',
+              Text(context.l10n.tryAdjustingYourFiltersOrSearchTerms,
                 style: TextStyle(fontSize: 16, color: Colors.grey[500]),
               ),
             ],
@@ -331,16 +330,16 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
               child: OutlinedButton(
                 onPressed: _loadAnnouncements,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.red.shade900,
-                  side: BorderSide(color: Colors.red.shade900),
+                  foregroundColor: Theme.of(context).colorScheme.primary,
+                  side: BorderSide(color: Theme.of(context).colorScheme.primary),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.refresh),
                     SizedBox(width: 8),
-                    Text('Refresh Announcements'),
+                    Text(context.l10n.refreshAnnouncements),
                   ],
                 ),
               ),
@@ -380,7 +379,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                           color:
                               announcement.isUrgent
                                   ? Colors.red
-                                  : Colors.red.shade900,
+                                  : Theme.of(context).colorScheme.primary,
                           size: 20,
                         ),
                         SizedBox(width: 8),
@@ -390,7 +389,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -410,7 +409,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                       announcement.category,
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey[700],
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.normal,
                       ),
                     ),
@@ -421,7 +420,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
               Text(
                 announcement.content,
                 style: TextStyle(fontSize: 14, color: Colors.black54),
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -459,7 +458,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.red.shade900,
+                    color: Theme.of(context).colorScheme.primary,
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(20),
                     ),
@@ -515,7 +514,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
-                        textAlign: TextAlign.right,
+                        textAlign: TextAlign.end,
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -540,19 +539,18 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                             padding: const EdgeInsets.all(16),
                             margin: const EdgeInsets.only(bottom: 20),
                             decoration: BoxDecoration(
-                              color: Colors.red.shade50,
+                              color: AppTheme.softSurface(context),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.red.shade200),
+                              border: Border.all(color: AppTheme.softBorder(context)),
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.warning, color: Colors.red.shade900),
+                                Icon(Icons.warning, color: Theme.of(context).colorScheme.primary),
                                 const SizedBox(width: 12),
                                 Expanded(
-                                  child: Text(
-                                    'This is an urgent announcement that requires immediate attention',
+                                  child: Text(context.l10n.thisIsAnUrgentAnnouncementThatRequiresImmediate,
                                     style: TextStyle(
-                                      color: Colors.red.shade900,
+                                      color: Theme.of(context).colorScheme.primary,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -562,12 +560,12 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                           ),
                         Text(
                           announcement.content,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             height: 1.6,
-                            color: Colors.black87,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
-                          textAlign: TextAlign.right,
+                          textAlign: TextAlign.end,
                         ),
                       ],
                     ),

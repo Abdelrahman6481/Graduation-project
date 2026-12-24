@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/chat_service.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class ChatPage extends StatefulWidget {
   const ChatPage({super.key});
@@ -54,11 +56,10 @@ class _ChatPageState extends State<ChatPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'CIC Assistant',
+        title: Text(context.l10n.cicAssistant,
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: AppTheme.brandFill(context),
         elevation: 0,
       ),
       body: Container(
@@ -66,7 +67,7 @@ class _ChatPageState extends State<ChatPage> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Colors.red.shade900, Colors.white],
+            colors: [Theme.of(context).colorScheme.primary, Colors.white],
             stops: const [0.0, 0.3],
           ),
         ),
@@ -82,7 +83,7 @@ class _ChatPageState extends State<ChatPage> {
 
                   return Align(
                     alignment:
-                        isUser ? Alignment.centerRight : Alignment.centerLeft,
+                        isUser ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 16),
                       padding: const EdgeInsets.symmetric(
@@ -91,7 +92,7 @@ class _ChatPageState extends State<ChatPage> {
                       ),
                       decoration: BoxDecoration(
                         color:
-                            isUser ? Colors.red.shade900 : Colors.red.shade50,
+                            isUser ? Theme.of(context).colorScheme.primary : AppTheme.softSurface(context),
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
@@ -111,7 +112,7 @@ class _ChatPageState extends State<ChatPage> {
                             isUser ? 'You' : 'CIC Assistant',
                             style: TextStyle(
                               color:
-                                  isUser ? Colors.white70 : Colors.red.shade900,
+                                  isUser ? Colors.white70 : Theme.of(context).colorScheme.primary,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
@@ -121,7 +122,7 @@ class _ChatPageState extends State<ChatPage> {
                             message['content']!,
                             style: TextStyle(
                               color:
-                                  isUser ? Colors.white : Colors.red.shade900,
+                                  isUser ? Colors.white : Theme.of(context).colorScheme.primary,
                               fontSize: 16,
                             ),
                           ),
@@ -143,15 +144,14 @@ class _ChatPageState extends State<ChatPage> {
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          Colors.red.shade900,
+                          Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ),
                     const SizedBox(width: 16),
-                    Text(
-                      'Assistant is typing...',
+                    Text(context.l10n.assistantIsTyping,
                       style: TextStyle(
-                        color: Colors.red.shade900,
+                        color: Theme.of(context).colorScheme.primary,
                         fontSize: 14,
                       ),
                     ),
@@ -176,7 +176,7 @@ class _ChatPageState extends State<ChatPage> {
                     child: TextField(
                       controller: _messageController,
                       decoration: InputDecoration(
-                        hintText: 'Type your message...',
+                        hintText: context.l10n.typeYourMessage,
                         hintStyle: TextStyle(
                           color: const Color.fromARGB(255, 8, 8, 8),
                         ),
@@ -199,7 +199,7 @@ class _ChatPageState extends State<ChatPage> {
                   const SizedBox(width: 8),
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.red.shade900,
+                      color: Theme.of(context).colorScheme.primary,
                       borderRadius: BorderRadius.circular(25),
                     ),
                     child: IconButton(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class OnlineServicesPage extends StatelessWidget {
   const OnlineServicesPage({super.key});
@@ -58,12 +60,11 @@ class OnlineServicesPage extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: AppBar(
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: AppTheme.brandFill(context),
         elevation: 0,
-        title: const Text(
-          'Online Services',
+        title: Text(context.l10n.onlineServices,
           style: TextStyle(color: Colors.white),
         ),
       ),
@@ -74,7 +75,7 @@ class OnlineServicesPage extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.red.shade900,
+                color: Theme.of(context).colorScheme.primary,
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(30),
                   bottomRight: Radius.circular(30),
@@ -83,8 +84,7 @@ class OnlineServicesPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Welcome to CIC Services',
+                  Text(context.l10n.welcomeToCICServices,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 24,
@@ -92,8 +92,7 @@ class OnlineServicesPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    'Access all university services in one place',
+                  Text(context.l10n.accessAllUniversityServicesInOnePlace,
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.8),
                       fontSize: 16,
@@ -165,7 +164,7 @@ class OnlineServicesPage extends StatelessWidget {
               child: Text(
                 service["description"],
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -235,12 +234,11 @@ class OnlineServicesPage extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 20),
-                        Text(
-                          'About this service',
+                        Text(context.l10n.aboutThisService,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.grey[800],
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -248,7 +246,7 @@ class OnlineServicesPage extends StatelessWidget {
                           service["description"],
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.grey[600],
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             height: 1.5,
                           ),
                         ),
@@ -267,8 +265,7 @@ class OnlineServicesPage extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(15),
                               ),
                             ),
-                            child: const Text(
-                              'Continue',
+                            child: Text(context.l10n.continueLabel,
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,

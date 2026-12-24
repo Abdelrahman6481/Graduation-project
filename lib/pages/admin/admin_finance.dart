@@ -4,6 +4,8 @@ import '../../services/firestore_service.dart';
 import '../../models/firestore_models.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:intl/intl.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class AdminFinancePage extends StatefulWidget {
   const AdminFinancePage({super.key});
@@ -152,11 +154,10 @@ class _AdminFinancePageState extends State<AdminFinancePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Finance Management',
+        title: Text(context.l10n.financeManagement,
           style: TextStyle(color: Colors.white),
         ),
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: AppTheme.brandFill(context),
         elevation: 0,
       ),
       body: Column(
@@ -165,9 +166,9 @@ class _AdminFinancePageState extends State<AdminFinancePage> {
           Expanded(
             child:
                 _isLoading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? Center(child: CircularProgressIndicator())
                     : _filteredPayments.isEmpty
-                    ? const Center(child: Text('No payment records found'))
+                    ? Center(child: Text(context.l10n.noPaymentRecordsFound))
                     : _buildPaymentsTable(),
           ),
         ],
@@ -177,15 +178,15 @@ class _AdminFinancePageState extends State<AdminFinancePage> {
 
   Widget _buildSearchBar() {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: EdgeInsets.all(16.0),
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
-          hintText: 'Search by name, ID or status...',
-          prefixIcon: const Icon(Icons.search),
+          hintText: context.l10n.searchByNameIDOrStatus,
+          prefixIcon: Icon(Icons.search),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           filled: true,
-          fillColor: Colors.grey[100],
+          fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
         ),
         onChanged: _filterPayments,
       ),
@@ -198,47 +199,40 @@ class _AdminFinancePageState extends State<AdminFinancePage> {
       child: SingleChildScrollView(
         child: DataTable(
           columnSpacing: 20,
-          headingRowColor: MaterialStateProperty.all(Colors.grey[200]),
-          columns: const [
+          headingRowColor: MaterialStateProperty.all(Theme.of(context).colorScheme.surfaceContainerHigh),
+          columns: [
             DataColumn(
-              label: Text(
-                'Student ID',
+              label: Text(context.l10n.studentID,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
-              label: Text(
-                'Student Name',
+              label: Text(context.l10n.studentName,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
-              label: Text(
-                'Amount Due',
+              label: Text(context.l10n.amountDue,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
-              label: Text(
-                'Amount Paid',
+              label: Text(context.l10n.amountPaid,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
-              label: Text(
-                'Status',
+              label: Text(context.l10n.status,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
-              label: Text(
-                'Last Updated',
+              label: Text(context.l10n.lastUpdated,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
-              label: Text(
-                'Actions',
+              label: Text(context.l10n.actions,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),

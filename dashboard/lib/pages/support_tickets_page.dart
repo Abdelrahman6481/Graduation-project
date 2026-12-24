@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../dashboard_user.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// Admin: the student support desk.
 ///
@@ -102,8 +103,8 @@ class _SupportTicketsPageState extends State<SupportTicketsPage> {
                           const SizedBox(height: 16),
                           DropdownButtonFormField<String>(
                             initialValue: status,
-                            decoration: const InputDecoration(
-                              labelText: 'Status',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.status,
                               border: OutlineInputBorder(),
                             ),
                             items:
@@ -121,8 +122,7 @@ class _SupportTicketsPageState extends State<SupportTicketsPage> {
                                 }),
                           ),
                           const SizedBox(height: 16),
-                          Text(
-                            'Conversation',
+                          Text(context.l10n.conversation,
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                           const SizedBox(height: 8),
@@ -144,7 +144,7 @@ class _SupportTicketsPageState extends State<SupportTicketsPage> {
                               }
                               final replies = snapshot.data!.docs;
                               if (replies.isEmpty) {
-                                return const Text('No replies yet.');
+                                return Text(context.l10n.noRepliesYet);
                               }
                               return Column(
                                 children:
@@ -182,8 +182,8 @@ class _SupportTicketsPageState extends State<SupportTicketsPage> {
                           TextField(
                             controller: reply,
                             maxLines: 3,
-                            decoration: const InputDecoration(
-                              labelText: 'Reply to the student',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.replyToTheStudent,
                               border: OutlineInputBorder(),
                             ),
                           ),
@@ -204,7 +204,7 @@ class _SupportTicketsPageState extends State<SupportTicketsPage> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Close'),
+                      child: Text(context.l10n.close),
                     ),
                     FilledButton.icon(
                       onPressed: () async {
@@ -233,7 +233,7 @@ class _SupportTicketsPageState extends State<SupportTicketsPage> {
                           });
                           navigator.pop();
                           messenger.showSnackBar(
-                            const SnackBar(content: Text('Reply sent')),
+                            SnackBar(content: Text(context.l10n.replySent)),
                           );
                         } catch (e) {
                           setDialogState(
@@ -242,7 +242,7 @@ class _SupportTicketsPageState extends State<SupportTicketsPage> {
                         }
                       },
                       icon: const Icon(Icons.send_outlined, size: 18),
-                      label: const Text('Send reply'),
+                      label: Text(context.l10n.sendReply),
                     ),
                   ],
                 ),
@@ -259,8 +259,7 @@ class _SupportTicketsPageState extends State<SupportTicketsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Support tickets',
+          Text(context.l10n.supportTickets,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 12),
@@ -268,7 +267,7 @@ class _SupportTicketsPageState extends State<SupportTicketsPage> {
             spacing: 8,
             children: [
               ChoiceChip(
-                label: const Text('All'),
+                label: Text(context.l10n.allFilter),
                 selected: _filter == null,
                 onSelected:
                     (_) => setState(() {
@@ -361,7 +360,7 @@ class _SupportTicketsPageState extends State<SupportTicketsPage> {
                             side: BorderSide(color: _statusColor(status)),
                           ),
                           PopupMenuButton<String>(
-                            tooltip: 'Change status',
+                            tooltip: context.l10n.changeStatus,
                             onSelected: (value) => _setStatus(ticket, value),
                             itemBuilder:
                                 (context) => statuses
