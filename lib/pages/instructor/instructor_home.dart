@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'course_content_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/firestore_service.dart';
+import '../../widgets/notification_bell.dart';
 import 'grade_entry_form.dart';
 import 'package:flutter/foundation.dart';
 import 'package:cic_hub/l10n/l10n.dart';
@@ -135,6 +136,7 @@ class _InstructorHomePageState extends State<InstructorHomePage>
         backgroundColor: AppTheme.brandFill(context),
         foregroundColor: Colors.white,
         actions: [
+          const NotificationBell(iconColor: Colors.white),
           IconButton(
             tooltip: context.l10n.openSettings,
             icon: const Icon(Icons.settings_outlined),

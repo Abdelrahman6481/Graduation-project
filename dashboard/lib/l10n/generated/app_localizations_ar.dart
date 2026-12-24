@@ -146,6 +146,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exams => 'الامتحانات';
 
   @override
+  String get importStudents => 'استيراد الطلبة';
+
+  @override
   String get instructors => 'الدكاترة';
 
   @override

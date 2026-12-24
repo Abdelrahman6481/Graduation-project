@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../dashboard_user.dart';
+import '../notification_writer.dart';
 import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// Admin only: the results instructors submitted and nobody has approved yet.
@@ -35,6 +36,15 @@ class ApprovalsPage extends StatelessWidget {
     );
     if (confirmed != true) return;
 
+    // Read it first: the notification needs the grade and the course, and the
+    // update below does not change them.
+    final DocumentSnapshot<Map<String, dynamic>> resultDoc =
+        await FirebaseFirestore.instance
+            .collection('studentResults')
+            .doc(resultId)
+            .get();
+    final Map<String, dynamic> resultData = resultDoc.data() ?? const {};
+
     await FirebaseFirestore.instance
         .collection('studentResults')
         .doc(resultId)
@@ -44,6 +54,28 @@ class ApprovalsPage extends StatelessWidget {
           'updatedAt': FieldValue.serverTimestamp(),
           'publishedBy': FirebaseAuth.instance.currentUser?.uid,
         });
+
+    // Tell the student. A failed notification never undoes the publish.
+    final DashboardNotifications notifications = DashboardNotifications();
+    await notifications.quietly(() async {
+      String studentUid = (resultData['studentUid'] ?? '').toString();
+      if (studentUid.isEmpty) {
+        studentUid =
+            await notifications.uidForStudentId(
+              (resultData['studentId'] ?? '').toString(),
+            ) ??
+            '';
+      }
+      return notifications.notifyResultPublished(
+        resultId: resultId,
+        studentUid: studentUid,
+        courseCode: (resultData['courseCode'] ?? '').toString(),
+        courseName: (resultData['courseName'] ?? '').toString(),
+        letterGrade: (resultData['letterGrade'] ?? '').toString(),
+        totalGrade: (resultData['totalGrade'] as num?) ?? 0,
+      );
+    });
+
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.resultPublished)),

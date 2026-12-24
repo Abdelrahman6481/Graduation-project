@@ -317,6 +317,25 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // --- Notifications ----------------------------------------------------
+    // One document per recipient. Staff write them (publishing a result,
+    // posting an announcement, grading an assignment); the recipient reads,
+    // marks their own read and can delete it. Nobody else can see them, so the
+    // queries in the app must filter on recipientUid == their own uid.
+    match /notifications/{notificationId} {
+      allow get, list: if isSignedIn() &&
+        resource.data.recipientUid == request.auth.uid;
+      allow create: if isStaff() &&
+        request.resource.data.recipientUid is string &&
+        request.resource.data.read == false;
+      allow update: if isSignedIn() &&
+        resource.data.recipientUid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['read', 'readAt']);
+      allow delete: if isSignedIn() &&
+        resource.data.recipientUid == request.auth.uid;
+    }
+
     // --- Everything else is closed ----------------------------------------
     match /{document=**} {
       allow read, write: if false;

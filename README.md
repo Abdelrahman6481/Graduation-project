@@ -67,6 +67,10 @@ This University Management System is a comprehensive Flutter application designe
 - **studentUids**: Numeric student id -> Auth uid, so staff screens can stamp
   records with the owner's uid
 - **chatHistory**: AI chat messages, scoped to the student who wrote them
+- **notifications**: One document per user per event - the in-app notification
+  centre. Written by staff actions (publishing a result, posting an
+  announcement, grading) and read by the recipient. See
+  `docs/notifications-and-import.md`.
 
 ## Key Workflows
 
@@ -88,6 +92,22 @@ This University Management System is a comprehensive Flutter application designe
 2. Students browse available courses
 3. Students register for courses within credit limits
 4. Registration data populates class rosters for instructors
+
+### Notification Workflow
+1. A staff action writes one `notifications/{id}` document per recipient
+   (result published, announcement posted, assignment created or graded)
+2. The bell in the app bar counts the unread ones and opens the list
+3. Opening an entry marks it read; "Mark all read" clears the badge
+
+There is no FCM and no Cloud Functions: the app reads the same collection it
+writes. See `docs/notifications-and-import.md`.
+
+### Bulk Student Import
+1. An admin uploads a CSV or Excel sheet in the dashboard's Import tab
+2. The preview classifies every row (ready, invalid, duplicate) before anything
+   is written
+3. Confirming creates the Auth account, `students/{id}` and `studentUids/{id}`
+   for each ready row, and shows the generated passwords once
 
 ## Implementation Details
 

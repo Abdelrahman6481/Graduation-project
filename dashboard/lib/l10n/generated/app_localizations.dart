@@ -357,6 +357,14 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Instructors'**
+  /// In en, this message translates to:
+  /// **'Import students'**
+  String get importStudents;
+
+  /// No description provided for @instructors.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructors'**
   String get instructors;
 
   /// No description provided for @itDisappearsFromTheAppForEveryone.

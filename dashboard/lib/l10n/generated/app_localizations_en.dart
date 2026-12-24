@@ -152,6 +152,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exams => 'Exams';
 
   @override
+  String get importStudents => 'Import students';
+
+  @override
   String get instructors => 'Instructors';
 
   @override

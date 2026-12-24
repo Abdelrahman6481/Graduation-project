@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../dashboard_user.dart';
+import '../notification_writer.dart';
 import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// Staff: read the announcement feed and publish a new one.
@@ -117,14 +118,26 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
     if (save == true &&
         titleController.text.trim().isNotEmpty &&
         contentController.text.trim().isNotEmpty) {
-      await FirebaseFirestore.instance.collection('announcements').add({
-        'title': titleController.text.trim(),
-        'content': contentController.text.trim(),
-        'category': category,
-        'isUrgent': urgent,
-        'date': FieldValue.serverTimestamp(),
-        'createdBy': FirebaseAuth.instance.currentUser?.uid,
-      });
+      final DocumentReference<Map<String, dynamic>> reference =
+          await FirebaseFirestore.instance.collection('announcements').add({
+            'title': titleController.text.trim(),
+            'content': contentController.text.trim(),
+            'category': category,
+            'isUrgent': urgent,
+            'date': FieldValue.serverTimestamp(),
+            'createdBy': FirebaseAuth.instance.currentUser?.uid,
+          });
+
+      // Tell the students. A failed notification never undoes the post.
+      final DashboardNotifications notifications = DashboardNotifications();
+      await notifications.quietly(
+        () => notifications.notifyAnnouncement(
+          announcementId: reference.id,
+          title: titleController.text.trim(),
+          category: category,
+          urgent: urgent,
+        ),
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(context.l10n.announcementPublished)),

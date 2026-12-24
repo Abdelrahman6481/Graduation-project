@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/firestore_models.dart';
 import 'course_membership.dart';
 import 'student_directory.dart';
+import 'notification_service.dart';
 import 'package:flutter/foundation.dart';
 
 class FirestoreService {
@@ -161,6 +162,7 @@ class FirestoreService {
     required String collegeName,
     required String major,
     required double gpa,
+    String? uid,
   }) async {
     try {
       // Check if student with this ID already exists
@@ -186,6 +188,17 @@ class FirestoreService {
 
       // Save to Firestore
       await createStudent(newStudent);
+
+      // Record which account owns this student, so staff screens can stamp
+      // studentUid on the records they write and the student can read them.
+      if (uid != null && uid.trim().isNotEmpty) {
+        await StudentDirectory.writeIndex(
+          studentId: id,
+          uid: uid,
+          name: name,
+        );
+      }
+
       print('New student added successfully with ID: $id');
     } catch (e) {
       print('Error adding new student: $e');
@@ -739,6 +752,29 @@ class FirestoreService {
         courseName = courseData['name'] ?? "Course $courseId";
       }
 
+      // Tell every student whose result just became visible. A notification
+      // failure never undoes the publish.
+      final NotificationService notifications = NotificationService();
+      for (final doc in snapshot.docs) {
+        final Map<String, dynamic> resultData = doc.data();
+        String? studentUid = (resultData['studentUid'] ?? '').toString();
+        if (studentUid.isEmpty) {
+          studentUid = await StudentDirectory.uidFor(
+            resultData['studentId'] ?? '',
+          );
+        }
+        await notifications.quietly(
+          () => notifications.notifyResultPublished(
+            resultId: doc.id,
+            studentUid: studentUid,
+            courseName: courseName,
+            courseCode: (resultData['courseCode'] ?? '').toString(),
+            letterGrade: (resultData['letterGrade'] ?? '').toString(),
+            totalGrade: (resultData['totalGrade'] as num?) ?? 0,
+          ),
+        );
+      }
+
       print(
         'Published ${snapshot.docs.length} results for course $courseName (ID: $courseId)',
       );
@@ -999,6 +1035,7 @@ class FirestoreService {
     required String collegeName,
     required String major,
     required double gpa,
+    String? uid,
   }) async {
     try {
       // Check if student with this ID already exists
@@ -1025,6 +1062,11 @@ class FirestoreService {
 
       // Save to Firestore
       await _firestore.collection('students').doc(id).set(newStudent);
+
+      if (uid != null && uid.trim().isNotEmpty) {
+        await StudentDirectory.writeIndex(studentId: id, uid: uid, name: name);
+      }
+
       print('New student added successfully with ID: $id');
     } catch (e) {
       print('Error adding new student: $e');

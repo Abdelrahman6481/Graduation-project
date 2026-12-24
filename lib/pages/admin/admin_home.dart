@@ -3,6 +3,8 @@ import '../../services/account_service.dart';
 import '../../services/course_membership.dart';
 import '../../services/student_directory.dart';
 import '../../services/firestore_service.dart';
+import '../../services/notification_service.dart';
+import '../../widgets/notification_bell.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
@@ -491,7 +493,7 @@ class _AdminHomePageState extends State<AdminHomePage>
 
       // Create the sign-in account first (runs on a throwaway Firebase app,
       // so the admin stays signed in).
-      await AccountService().createAccount(
+      final ProvisionedAccount account = await AccountService().createAccount(
         role: 'student',
         profileId: studentId.toString(),
         name: _nameController.text,
@@ -502,6 +504,7 @@ class _AdminHomePageState extends State<AdminHomePage>
       final firestoreService = FirestoreService();
       await firestoreService.addNewStudent(
         id: studentId,
+        uid: account.uid,
         name: _nameController.text,
         email: _emailController.text.trim(),
         phone:
@@ -671,9 +674,21 @@ class _AdminHomePageState extends State<AdminHomePage>
         'isUrgent': _isAnnouncementUrgent,
       };
 
-      await FirebaseFirestore.instance
-          .collection('announcements')
-          .add(announcement);
+      final DocumentReference<Map<String, dynamic>> announcementRef =
+          await FirebaseFirestore.instance
+              .collection('announcements')
+              .add(announcement);
+
+      // Tell the students. A failed notification never undoes the post.
+      final NotificationService notifications = NotificationService();
+      await notifications.quietly(
+        () => notifications.notifyAnnouncement(
+          announcementId: announcementRef.id,
+          title: _announcementTitleController.text.trim(),
+          category: _selectedAnnouncementCategory,
+          urgent: _isAnnouncementUrgent,
+        ),
+      );
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.announcementAddedSuccessfully)),
@@ -780,6 +795,7 @@ class _AdminHomePageState extends State<AdminHomePage>
         backgroundColor: AppTheme.brandFill(context),
         foregroundColor: Colors.white,
         actions: [
+          const NotificationBell(iconColor: Colors.white),
           IconButton(
             icon: Icon(Icons.logout),
             onPressed: () {
