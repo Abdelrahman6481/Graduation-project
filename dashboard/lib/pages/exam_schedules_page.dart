@@ -1,0 +1,344 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+
+import '../dashboard_user.dart';
+import '../exam_schedule_utils.dart';
+
+/// Admin: the exam timetable.
+///
+/// The document shape is the one the mobile admin screen writes, so an exam
+/// added here shows up in the app and the other way round:
+///   courseId, courseName, date ('YYYY-MM-DD'), time ('HH:MM'),
+///   location, duration, createdAt
+class ExamSchedulesPage extends StatefulWidget {
+  const ExamSchedulesPage({super.key, required this.user});
+
+  final DashboardUser user;
+
+  @override
+  State<ExamSchedulesPage> createState() => _ExamSchedulesPageState();
+}
+
+class _ExamSchedulesPageState extends State<ExamSchedulesPage> {
+  final CollectionReference<Map<String, dynamic>> _exams =
+      FirebaseFirestore.instance.collection('examSchedules');
+
+  late Future<List<Map<String, dynamic>>> _courses;
+
+  @override
+  void initState() {
+    super.initState();
+    _courses = _loadCourses();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadCourses() async {
+    final snapshot =
+        await FirebaseFirestore.instance.collection('courses').get();
+    final courses =
+        snapshot.docs.map((doc) => {'id': doc.id, ...doc.data()}).toList();
+    courses.sort(
+      (a, b) => (a['code'] ?? '')
+          .toString()
+          .compareTo((b['code'] ?? '').toString()),
+    );
+    return courses;
+  }
+
+  Future<void> _showForm({Map<String, dynamic>? existing}) async {
+    final courses = await _courses;
+    if (!mounted) return;
+    if (courses.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Create a course before scheduling an exam.'),
+        ),
+      );
+      return;
+    }
+
+    final TextEditingController date = TextEditingController(
+      text: (existing?['date'] ?? '').toString(),
+    );
+    final TextEditingController time = TextEditingController(
+      text: (existing?['time'] ?? '').toString(),
+    );
+    final TextEditingController location = TextEditingController(
+      text: (existing?['location'] ?? '').toString(),
+    );
+    final TextEditingController duration = TextEditingController(
+      text: (existing?['duration'] ?? '').toString(),
+    );
+    String courseId = (existing?['courseId'] ?? courses.first['id']).toString();
+    String? error;
+
+    final bool? save = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => StatefulBuilder(
+            builder:
+                (context, setDialogState) => AlertDialog(
+                  title: Text(existing == null ? 'New exam' : 'Edit exam'),
+                  content: SizedBox(
+                    width: 520,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DropdownButtonFormField<String>(
+                            initialValue: courseId,
+                            decoration: const InputDecoration(
+                              labelText: 'Course',
+                              border: OutlineInputBorder(),
+                            ),
+                            items:
+                                courses
+                                    .map(
+                                      (course) => DropdownMenuItem(
+                                        value: course['id'].toString(),
+                                        child: Text(
+                                          '${course['code'] ?? ''} - ${course['name'] ?? ''}',
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                            onChanged:
+                                (value) => setDialogState(() {
+                                  courseId = value ?? courseId;
+                                }),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: date,
+                            decoration: const InputDecoration(
+                              labelText: 'Date (YYYY-MM-DD)',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: time,
+                            decoration: const InputDecoration(
+                              labelText: 'Time (HH:MM)',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: location,
+                            decoration: const InputDecoration(
+                              labelText: 'Room',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: duration,
+                            decoration: const InputDecoration(
+                              labelText: 'Duration (e.g. 2 hours)',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          if (error != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text(
+                                error!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () {
+                        final message = validateExamForm(
+                          courseId: courseId,
+                          date: date.text.trim(),
+                          time: time.text.trim(),
+                        );
+                        if (message != null) {
+                          setDialogState(() => error = message);
+                          return;
+                        }
+                        Navigator.pop(context, true);
+                      },
+                      child: Text(existing == null ? 'Add' : 'Save'),
+                    ),
+                  ],
+                ),
+          ),
+    );
+
+    if (save == true && mounted) {
+      final course = courses.firstWhere(
+        (item) => item['id'].toString() == courseId,
+        orElse: () => courses.first,
+      );
+      final data = <String, dynamic>{
+        'courseId': courseId,
+        'courseName': (course['name'] ?? '').toString(),
+        'date': date.text.trim(),
+        'time': time.text.trim(),
+        'location': location.text.trim(),
+        'duration': duration.text.trim(),
+      };
+      try {
+        if (existing == null) {
+          await _exams.add({
+            ...data,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+        } else {
+          await _exams.doc(existing['id'].toString()).update(data);
+        }
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(existing == null ? 'Exam added' : 'Exam updated'),
+          ),
+        );
+      } catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save the exam: $e')),
+        );
+      }
+    }
+
+    date.dispose();
+    time.dispose();
+    location.dispose();
+    duration.dispose();
+  }
+
+  Future<void> _delete(Map<String, dynamic> exam) async {
+    final bool? sure = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Delete exam'),
+            content: Text(
+              'Remove the ${exam['courseName'] ?? 'exam'} exam on ${exam['date'] ?? ''}?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Delete'),
+              ),
+            ],
+          ),
+    );
+    if (sure != true) return;
+    try {
+      await _exams.doc(exam['id'].toString()).delete();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Exam deleted')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not delete the exam: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Exam schedule',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+              ),
+              FilledButton.icon(
+                onPressed: () => _showForm(),
+                icon: const Icon(Icons.add),
+                label: const Text('New exam'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: _exams.orderBy('date').snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text(
+                      'Could not load the exam schedule: ${snapshot.error}',
+                    ),
+                  );
+                }
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final docs = snapshot.data!.docs;
+                if (docs.isEmpty) {
+                  return const Center(child: Text('No exams scheduled yet.'));
+                }
+
+                return ListView.separated(
+                  itemCount: docs.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final exam = {'id': docs[index].id, ...docs[index].data()};
+                    final parts = [
+                      exam['date'],
+                      exam['time'],
+                      exam['location'],
+                      exam['duration'],
+                    ].where((part) => (part ?? '').toString().trim().isNotEmpty);
+                    return ListTile(
+                      leading: const Icon(Icons.event_note_outlined),
+                      title: Text(
+                        (exam['courseName'] ?? exam['courseId'] ?? 'Exam')
+                            .toString(),
+                      ),
+                      subtitle: Text(parts.join(' · ')),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Edit',
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () => _showForm(existing: exam),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => _delete(exam),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

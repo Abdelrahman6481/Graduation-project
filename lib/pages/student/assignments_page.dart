@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../models/submission_state.dart';
 import '../../services/assignment_service.dart';
 
 /// Student: the assignments of one course, and submitting work for them.
@@ -140,9 +141,12 @@ class _StudentAssignmentsPageState extends State<StudentAssignmentsPage> {
                     return ExpansionTile(
                       title: Text(assignment['title']?.toString() ?? 'Assignment'),
                       subtitle: Text(
-                        dueDate == null
-                            ? '$maxPoints pts'
-                            : 'Due ${DateFormat('d MMM yyyy').format(dueDate)} · $maxPoints pts',
+                        [
+                          dueDate == null
+                              ? '$maxPoints pts'
+                              : 'Due ${DateFormat('d MMM yyyy').format(dueDate)} · $maxPoints pts',
+                          submissionStateLabel(submission, maxPoints: maxPoints),
+                        ].join(' · '),
                       ),
                       children: [
                         Padding(
