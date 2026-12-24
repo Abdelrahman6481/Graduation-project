@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'my_courses_page.dart';
 import 'student_exam_schedule.dart';
 
 class StudentMenuPage extends StatelessWidget {
@@ -49,6 +50,20 @@ class StudentMenuPage extends StatelessWidget {
                             MaterialPageRoute(
                               builder:
                                   (context) => const StudentExamSchedulePage(),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                      _buildMenuButton(
+                        context,
+                        'My Courses',
+                        Icons.menu_book_rounded,
+                        Colors.orange,
+                        () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const MyCoursesPage(),
                             ),
                           );
                         },

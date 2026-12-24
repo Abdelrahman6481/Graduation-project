@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 import 'dashboard_user.dart';
 import 'pages/announcements_page.dart';
 import 'pages/approvals_page.dart';
+import 'pages/attendance_page.dart';
 import 'pages/courses_page.dart';
+import 'pages/exam_schedules_page.dart';
 import 'pages/my_records_page.dart';
 import 'pages/overview_page.dart';
 import 'pages/students_page.dart';
+import 'pages/support_tickets_page.dart';
 
 class _Tab {
   final String label;
@@ -46,6 +49,33 @@ class _DashboardShellState extends State<DashboardShell> {
           'Approvals',
           Icons.fact_check_outlined,
           ApprovalsPage(user: user),
+        ),
+      );
+      tabs.add(
+        _Tab(
+          'Exams',
+          Icons.event_note_outlined,
+          ExamSchedulesPage(user: user),
+        ),
+      );
+      tabs.add(
+        _Tab(
+          'Tickets',
+          Icons.confirmation_number_outlined,
+          SupportTicketsPage(user: user),
+        ),
+      );
+    }
+
+    // Attendance is the one staff screen instructors get too: the rules let
+    // both roles read and write it, and the app's instructor screens already
+    // record attendance.
+    if (user.isAdmin || user.isInstructor) {
+      tabs.add(
+        _Tab(
+          'Attendance',
+          Icons.how_to_reg_outlined,
+          AttendancePage(user: user),
         ),
       );
     }
