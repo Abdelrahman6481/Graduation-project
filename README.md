@@ -188,7 +188,13 @@ dashboard/                          # Flutter web dashboard (separate app)
 | Android Gradle Plugin | 9.3.1 | `android/settings.gradle.kts` |
 | Kotlin Gradle Plugin | 2.4.20 | `android/settings.gradle.kts` |
 | Java source/target | 17 | `android/app/build.gradle.kts` |
+| compileSdk | 37 (Flutter 3.50's own default is 36) | `android/app/build.gradle.kts` |
 | NDK | `flutter.ndkVersion` (28.2.13676358 on Flutter 3.50) | `android/app/build.gradle.kts` |
+
+`compileSdk` sits above Flutter's default because `androidx.core` 1.19.0 and
+`flutter_local_notifications` both require API 37. Core library desugaring is
+enabled in the same file (needed by `flutter_local_notifications`, backed by
+`com.android.tools:desugar_jdk_libs:2.1.5`). `targetSdk` still follows Flutter.
 
 AGP 9 enables its new DSL and built-in Kotlin by default, but the Firebase
 Flutter plugins this app depends on are not migrated to built-in Kotlin yet, so

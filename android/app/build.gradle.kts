@@ -10,10 +10,15 @@ plugins {
 
 android {
     namespace = "com.example.cic_hub"
-    compileSdk = flutter.compileSdkVersion
+    // Flutter 3.50's own default is 36, but androidx.core 1.19.0 and
+    // flutter_local_notifications both declare minCompileSdk=37 in their AAR
+    // metadata, and the build fails :app:checkDebugAarMetadata without it.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications needs java.time on old API levels.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -51,6 +56,10 @@ flutter {
 }
 
 dependencies {
+    // Backs isCoreLibraryDesugaringEnabled above; flutter_local_notifications
+    // requires 2.1.4 or newer.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+
     // Import the Firebase BoM
     implementation(platform("com.google.firebase:firebase-bom:33.13.0"))
 
