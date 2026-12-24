@@ -3,6 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/student_directory.dart';
 import 'support_ticket_form.dart';
 import 'faq_page.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class SupportHelpDeskPage extends StatefulWidget {
   final Map<String, dynamic>? userData;
@@ -17,11 +19,10 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: AppBar(
-        backgroundColor: Colors.red.shade900,
-        title: const Text(
-          'Support & Help Desk',
+        backgroundColor: AppTheme.brandFill(context),
+        title: Text(context.l10n.supportHelpDesk,
           style: TextStyle(color: Colors.white),
         ),
         elevation: 0,
@@ -34,7 +35,7 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
             child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.red.shade900,
+                color: Theme.of(context).colorScheme.primary,
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(30),
                   bottomRight: Radius.circular(30),
@@ -43,8 +44,7 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'How can we help you?',
+                  Text(context.l10n.howCanWeHelpYou,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 24,
@@ -52,8 +52,7 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    'Get support, find answers, or submit a ticket',
+                  Text(context.l10n.getSupportFindAnswersOrSubmitATicket,
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.8),
                       fontSize: 16,
@@ -71,15 +70,14 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Support Options',
+                  Text(context.l10n.supportOptions,
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 20),
 
                   // Submit Ticket Card
                   _buildSupportCard(
-                    title: 'Submit Support Ticket',
+                    title: context.l10n.submitSupportTicket,
                     description:
                         'Create a new support request for any issues or questions',
                     icon: Icons.assignment_add,
@@ -100,7 +98,7 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
 
                   // FAQs Card
                   _buildSupportCard(
-                    title: 'Frequently Asked Questions',
+                    title: context.l10n.frequentlyAskedQuestions,
                     description: 'Find answers to common questions',
                     icon: Icons.question_answer,
                     color: Colors.orange,
@@ -118,7 +116,7 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
 
                   // Live Chat Card
                   _buildSupportCard(
-                    title: 'Live Chat',
+                    title: context.l10n.liveChat,
                     description: 'Chat with our support team in real-time',
                     icon: Icons.chat,
                     color: Colors.green,
@@ -138,8 +136,7 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'My Recent Tickets',
+                  Text(context.l10n.myRecentTickets,
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 10),
@@ -198,7 +195,7 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
                     const SizedBox(height: 5),
                     Text(
                       description,
-                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                      style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -218,9 +215,8 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
     if (userId == null) {
       return SliverToBoxAdapter(
         child: Center(
-          child: Text(
-            'Please log in to view your tickets',
-            style: TextStyle(color: Colors.grey[600]),
+          child: Text(context.l10n.pleaseLogInToViewYourTickets,
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ),
       );
@@ -264,17 +260,15 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
                   children: [
                     Icon(Icons.inbox, size: 60, color: Colors.grey[400]),
                     const SizedBox(height: 10),
-                    Text(
-                      'No tickets yet',
+                    Text(context.l10n.noTicketsYet,
                       style: TextStyle(
                         fontSize: 16,
-                        color: Colors.grey[600],
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text(
-                      'Submit a ticket if you need help',
+                    Text(context.l10n.submitATicketIfYouNeedHelp,
                       style: TextStyle(color: Colors.grey[500]),
                     ),
                   ],
@@ -387,8 +381,8 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
       builder:
           (context) => Container(
             height: MediaQuery.of(context).size.height * 0.8,
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(20),
                 topRight: Radius.circular(20),
@@ -463,8 +457,7 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        const Text(
-                          'Description',
+                        Text(context.l10n.description,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -474,20 +467,19 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
                         Container(
                           padding: const EdgeInsets.all(15),
                           decoration: BoxDecoration(
-                            color: Colors.grey[100],
+                            color: Theme.of(context).colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             ticket['description'] ?? 'No description provided',
                             style: TextStyle(
                               fontSize: 16,
-                              color: Colors.grey[800],
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
                         const SizedBox(height: 20),
-                        const Text(
-                          'Responses',
+                        Text(context.l10n.responses,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -537,17 +529,15 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
               children: [
                 Icon(Icons.forum, size: 50, color: Colors.grey[400]),
                 const SizedBox(height: 10),
-                Text(
-                  'No responses yet',
+                Text(context.l10n.noResponsesYet,
                   style: TextStyle(
                     fontSize: 16,
-                    color: Colors.grey[600],
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 5),
-                Text(
-                  'Our team will respond to your ticket soon',
+                Text(context.l10n.ourTeamWillRespondToYourTicketSoon,
                   style: TextStyle(color: Colors.grey[500]),
                   textAlign: TextAlign.center,
                 ),
@@ -571,7 +561,7 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
-                color: isAdmin ? Colors.blue[50] : Colors.grey[100],
+                color: isAdmin ? Colors.blue[50] : Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: isAdmin ? Colors.blue[200]! : Colors.grey[300]!,
@@ -589,7 +579,7 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
                         child: Icon(
                           isAdmin ? Icons.support_agent : Icons.person,
                           size: 16,
-                          color: isAdmin ? Colors.blue[700] : Colors.grey[700],
+                          color: isAdmin ? Colors.blue[700] : Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -597,20 +587,20 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
                         isAdmin ? 'Support Team' : 'You',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: isAdmin ? Colors.blue[700] : Colors.grey[700],
+                          color: isAdmin ? Colors.blue[700] : Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const Spacer(),
                       Text(
                         formattedDate,
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
                   Text(
                     message,
-                    style: TextStyle(fontSize: 15, color: Colors.grey[800]),
+                    style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface),
                   ),
                 ],
               ),
@@ -639,14 +629,13 @@ class _SupportHelpDeskPageState extends State<SupportHelpDeskPage> {
       context: context,
       builder:
           (context) => AlertDialog(
-            title: const Text('Coming Soon'),
-            content: const Text(
-              'Live chat support is coming soon! Please submit a ticket for now.',
+            title: Text(context.l10n.comingSoon),
+            content: Text(context.l10n.liveChatSupportIsComingSoonPleaseSubmit,
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('OK'),
+                child: Text(context.l10n.ok),
               ),
             ],
           ),

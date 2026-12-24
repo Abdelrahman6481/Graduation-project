@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'course_materials_page.dart';
+import 'package:cic_hub/l10n/l10n.dart';
 
 /// Student: the courses this account is registered in.
 ///
@@ -69,7 +70,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My courses')),
+      appBar: AppBar(title: Text(context.l10n.myCourses)),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _courses,
         builder: (context, snapshot) {
@@ -87,13 +88,11 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
 
           final courses = snapshot.data!;
           if (courses.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'You are not registered in any course yet. '
-                  'Register for a course first, then come back here. A course '
-                  'you asked for shows here while it waits for approval.',
+                  context.l10n.registerFirstHint,
                   textAlign: TextAlign.center,
                 ),
               ),

@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -70,16 +71,15 @@ class _LoginPageState extends State<LoginPage> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Dashboard - staff and students sign in with the same account as the app.',
+                  Text(context.l10n.dashboardStaffAndStudentsSignInWithThe,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.email,
                       border: OutlineInputBorder(),
                     ),
                     validator:
@@ -92,8 +92,8 @@ class _LoginPageState extends State<LoginPage> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Password',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.password,
                       border: OutlineInputBorder(),
                     ),
                     validator:
@@ -113,7 +113,7 @@ class _LoginPageState extends State<LoginPage> {
                               width: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                            : const Text('Sign in'),
+                            : Text(context.l10n.signIn2),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/student_directory.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class SupportTicketForm extends StatefulWidget {
   final Map<String, dynamic>? userData;
@@ -39,11 +41,10 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: AppBar(
-        backgroundColor: Colors.red.shade900,
-        title: const Text(
-          'Submit Support Ticket',
+        backgroundColor: AppTheme.brandFill(context),
+        title: Text(context.l10n.submitSupportTicket,
           style: TextStyle(color: Colors.white),
         ),
         elevation: 0,
@@ -56,7 +57,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.red.shade900,
+                color: Theme.of(context).colorScheme.primary,
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(30),
                   bottomRight: Radius.circular(30),
@@ -65,8 +66,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Need Help?',
+                  Text(context.l10n.needHelp,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 24,
@@ -74,8 +74,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    'Fill out the form below to submit a support ticket',
+                  Text(context.l10n.fillOutTheFormBelowToSubmitA,
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.8),
                       fontSize: 16,
@@ -94,8 +93,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Title field
-                    const Text(
-                      'Title',
+                    Text(context.l10n.title,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -105,7 +103,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                     TextFormField(
                       controller: _titleController,
                       decoration: InputDecoration(
-                        hintText: 'Enter a brief title for your issue',
+                        hintText: context.l10n.enterABriefTitleForYourIssue,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -122,8 +120,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                     const SizedBox(height: 20),
                     
                     // Category dropdown
-                    const Text(
-                      'Category',
+                    Text(context.l10n.category,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -133,7 +130,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: Colors.grey.shade400),
                       ),
@@ -160,8 +157,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                     const SizedBox(height: 20),
                     
                     // Priority dropdown
-                    const Text(
-                      'Priority',
+                    Text(context.l10n.priority,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -171,7 +167,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: Colors.grey.shade400),
                       ),
@@ -208,8 +204,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                     const SizedBox(height: 20),
                     
                     // Description field
-                    const Text(
-                      'Description',
+                    Text(context.l10n.description,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -220,7 +215,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                       controller: _descriptionController,
                       maxLines: 5,
                       decoration: InputDecoration(
-                        hintText: 'Please describe your issue in detail',
+                        hintText: context.l10n.pleaseDescribeYourIssueInDetail,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -243,7 +238,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                       child: ElevatedButton(
                         onPressed: _isSubmitting ? null : _submitTicket,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red.shade900,
+                          backgroundColor: AppTheme.brandFill(context),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -251,8 +246,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                         ),
                         child: _isSubmitting
                             ? const CircularProgressIndicator(color: Colors.white)
-                            : const Text(
-                                'Submit Ticket',
+                            : Text(context.l10n.submitTicket,
                                 style: TextStyle(fontSize: 16),
                               ),
                       ),
@@ -286,7 +280,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
     // Check if user is logged in
     if (widget.userData == null || widget.userData!['id'] == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('You must be logged in to submit a ticket')),
+        SnackBar(content: Text(context.l10n.youMustBeLoggedInToSubmitA)),
       );
       return;
     }
@@ -320,8 +314,8 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
 
       // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Ticket submitted successfully!'),
+        SnackBar(
+          content: Text(context.l10n.ticketSubmittedSuccessfully),
           backgroundColor: Colors.green,
         ),
       );

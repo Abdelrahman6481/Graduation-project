@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../dashboard_user.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// Counts straight from the collections the mobile app already writes.
 class OverviewPage extends StatelessWidget {
@@ -14,7 +15,7 @@ class OverviewPage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Text('Overview', style: Theme.of(context).textTheme.headlineSmall),
+        Text(context.l10n.overview, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 8),
         Text(
           user.isStudent
@@ -29,24 +30,24 @@ class OverviewPage extends StatelessWidget {
             if (!user.isStudent)
               _CounterCard(
                 collection: 'students',
-                label: 'Students',
+                label: context.l10n.students,
                 icon: Icons.people_outline,
               ),
             if (!user.isStudent)
               _CounterCard(
                 collection: 'instructors',
-                label: 'Instructors',
+                label: context.l10n.instructors,
                 icon: Icons.school_outlined,
               ),
             _CounterCard(
               collection: 'courses',
-              label: 'Courses',
+              label: context.l10n.courses,
               icon: Icons.menu_book_outlined,
             ),
             if (!user.isStudent)
               _CounterCard(
                 collection: 'courseRegistrations',
-                label: 'Registrations',
+                label: context.l10n.registrations,
                 icon: Icons.how_to_reg_outlined,
               ),
             if (user.isAdmin)
@@ -56,7 +57,7 @@ class OverviewPage extends StatelessWidget {
                 collection: 'attendance',
                 field: 'studentUid',
                 value: user.uid,
-                label: 'My attendance records',
+                label: context.l10n.myAttendanceRecords,
                 icon: Icons.event_available_outlined,
               ),
           ],
@@ -149,7 +150,7 @@ class _PendingResultsCard extends StatelessWidget {
                   const Icon(Icons.fact_check_outlined),
                   const Spacer(),
                   Text(count, style: Theme.of(context).textTheme.headlineMedium),
-                  const Text('Results waiting for approval'),
+                  Text(context.l10n.resultsWaitingForApproval),
                 ],
               ),
             ),

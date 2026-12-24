@@ -8,6 +8,8 @@ import '../../services/firestore_service.dart';
 import '../../services/student_directory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class AttendancePage extends StatefulWidget {
   final Map<String, dynamic>? student;
@@ -873,7 +875,7 @@ class _AttendancePageState extends State<AttendancePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       body:
           _isLoading
               ? _buildLoadingView()
@@ -903,7 +905,7 @@ class _AttendancePageState extends State<AttendancePage> {
           // Refresh data
           _loadData();
         },
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: AppTheme.brandFill(context),
         child: const Icon(Icons.refresh, color: Colors.white),
       ),
     );
@@ -938,9 +940,8 @@ class _AttendancePageState extends State<AttendancePage> {
             color: Colors.grey,
           ),
           const SizedBox(height: 16),
-          Text(
-            'No attendance data available',
-            style: TextStyle(fontSize: 18, color: Colors.grey[600]),
+          Text(context.l10n.noAttendanceDataAvailable,
+            style: TextStyle(fontSize: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 8),
           Text(
@@ -953,10 +954,10 @@ class _AttendancePageState extends State<AttendancePage> {
           ElevatedButton(
             onPressed: _loadData,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red.shade900,
+              backgroundColor: AppTheme.brandFill(context),
               foregroundColor: Colors.white,
             ),
-            child: const Text('Refresh'),
+            child: Text(context.l10n.refresh),
           ),
         ],
       ),
@@ -968,15 +969,15 @@ class _AttendancePageState extends State<AttendancePage> {
       expandedHeight: 120,
       floating: false,
       pinned: true,
-      backgroundColor: Colors.red.shade900,
+      backgroundColor: AppTheme.brandFill(context),
       flexibleSpace: FlexibleSpaceBar(
-        title: const Text('Attendance', style: TextStyle(color: Colors.white)),
+        title: Text(context.l10n.attendance, style: TextStyle(color: Colors.white)),
         background: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [Colors.red.shade900, Colors.red.shade900],
+              begin: AlignmentDirectional.topEnd,
+              end: AlignmentDirectional.bottomStart,
+              colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary],
             ),
           ),
         ),
@@ -1012,7 +1013,7 @@ class _AttendancePageState extends State<AttendancePage> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
@@ -1060,7 +1061,7 @@ class _AttendancePageState extends State<AttendancePage> {
             const SizedBox(height: 20),
             LinearProgressIndicator(
               value: overallPercentage / 100,
-              backgroundColor: Colors.grey[200],
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
               valueColor: AlwaysStoppedAnimation<Color>(
                 _getAttendanceColor(overallPercentage),
               ),
@@ -1081,7 +1082,7 @@ class _AttendancePageState extends State<AttendancePage> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: mainGreen, width: 1),
           boxShadow: [
@@ -1095,8 +1096,7 @@ class _AttendancePageState extends State<AttendancePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Course Attendance Overview',
+            Text(context.l10n.courseAttendanceOverview,
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
@@ -1132,7 +1132,7 @@ class _AttendancePageState extends State<AttendancePage> {
                           height: 8,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: Colors.grey[200],
+                            color: Theme.of(context).colorScheme.surfaceContainerHigh,
                             borderRadius: BorderRadius.circular(5),
                           ),
                         ),
@@ -1163,10 +1163,9 @@ class _AttendancePageState extends State<AttendancePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(vertical: 16.0),
-          child: Text(
-            'Course-wise Attendance',
+          child: Text(context.l10n.courseWiseAttendance,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
         ),
@@ -1182,7 +1181,7 @@ class _AttendancePageState extends State<AttendancePage> {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
@@ -1212,13 +1211,13 @@ class _AttendancePageState extends State<AttendancePage> {
                       ),
                       Text(
                         course.code,
-                        style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
                       ),
                       widget.userType == 'instructor'
                           ? Text(
                             'Students: ${course.totalStudents}',
                             style: TextStyle(
-                              color: Colors.grey[600],
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                               fontSize: 12,
                             ),
                           )
@@ -1248,7 +1247,7 @@ class _AttendancePageState extends State<AttendancePage> {
             const SizedBox(height: 16),
             LinearProgressIndicator(
               value: course.attendancePercentage / 100,
-              backgroundColor: Colors.grey[200],
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
               valueColor: AlwaysStoppedAnimation<Color>(course.color),
               minHeight: 8,
               borderRadius: BorderRadius.circular(10),
@@ -1259,11 +1258,11 @@ class _AttendancePageState extends State<AttendancePage> {
               children: [
                 Text(
                   '${course.attendedClasses}/${course.totalClasses} ${widget.userType == 'instructor' ? 'Sessions' : 'Classes'}',
-                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
                 ),
                 Text(
                   'Last ${widget.userType == 'instructor' ? 'session' : 'attended'}: ${_formatDate(course.lastAttendance)}',
-                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
                 ),
               ],
             ),
@@ -1293,7 +1292,7 @@ class _AttendancePageState extends State<AttendancePage> {
         Icon(
           Icons.person,
           size: 12,
-          color: isUnknown ? Colors.grey : Colors.grey[600],
+          color: isUnknown ? Colors.grey : Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         const SizedBox(width: 4),
         // Instructor name
@@ -1301,7 +1300,7 @@ class _AttendancePageState extends State<AttendancePage> {
           child: Text(
             isUnknown ? 'Course Instructor' : displayName,
             style: TextStyle(
-              color: isUnknown ? Colors.grey : Colors.grey[600],
+              color: isUnknown ? Colors.grey : Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 12,
               fontStyle: isUnknown ? FontStyle.italic : FontStyle.normal,
             ),

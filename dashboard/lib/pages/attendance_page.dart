@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../attendance_utils.dart';
 import '../dashboard_user.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// One student on the attendance roster for the chosen course and day.
 class RosterRow {
@@ -227,8 +228,7 @@ class _AttendancePageState extends State<AttendancePage> {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'Attendance',
+                child: Text(context.l10n.attendance,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ),
@@ -239,7 +239,7 @@ class _AttendancePageState extends State<AttendancePage> {
               ),
               const SizedBox(width: 12),
               IconButton(
-                tooltip: 'Reload',
+                tooltip: context.l10n.reload,
                 onPressed: _loadRoster,
                 icon: const Icon(Icons.refresh),
               ),
@@ -249,12 +249,12 @@ class _AttendancePageState extends State<AttendancePage> {
           if (_loadingCourses)
             const LinearProgressIndicator()
           else if (_courses.isEmpty)
-            const Text('No courses yet.')
+            Text(context.l10n.noCoursesYet)
           else
             DropdownButtonFormField<String>(
               initialValue: _courseId,
-              decoration: const InputDecoration(
-                labelText: 'Course',
+              decoration: InputDecoration(
+                labelText: context.l10n.course,
                 border: OutlineInputBorder(),
               ),
               items:
@@ -290,8 +290,8 @@ class _AttendancePageState extends State<AttendancePage> {
                 _loadingRoster
                     ? const Center(child: CircularProgressIndicator())
                     : _rows.isEmpty
-                    ? const Center(
-                      child: Text('No active registrations for this course.'),
+                    ? Center(
+                      child: Text(context.l10n.noActiveRegistrationsForThisCourse),
                     )
                     : ListView.separated(
                       itemCount: _rows.length,

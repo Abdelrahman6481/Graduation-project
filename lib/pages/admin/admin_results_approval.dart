@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/firestore_service.dart';
 import 'package:intl/intl.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 //! دي صفحة الأدمن اللي بيوافق فيها على نتايج الطلبة ويقدر ينشرها
 class AdminResultsApprovalPage extends StatefulWidget {
@@ -118,7 +120,7 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Result published successfully')),
+          SnackBar(content: Text(context.l10n.resultPublishedSuccessfully)),
         );
       }
     } catch (e) {
@@ -143,8 +145,8 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('All course results published successfully'),
+          SnackBar(
+            content: Text(context.l10n.allCourseResultsPublishedSuccessfully),
           ),
         );
       }
@@ -174,7 +176,7 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Result unpublished successfully')),
+          SnackBar(content: Text(context.l10n.resultUnpublishedSuccessfully)),
         );
       }
     } catch (e) {
@@ -190,9 +192,8 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.red.shade900,
-        title: const Text(
-          'Student Results Management',
+        backgroundColor: AppTheme.brandFill(context),
+        title: Text(context.l10n.studentResultsManagement,
           style: TextStyle(color: Colors.white),
         ),
         bottom: TabBar(
@@ -209,7 +210,7 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
           IconButton(
             icon: const Icon(Icons.refresh, color: Colors.white),
             onPressed: _loadResults,
-            tooltip: 'Refresh Results',
+            tooltip: context.l10n.refreshResults,
           ),
         ],
       ),
@@ -231,7 +232,7 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
   //! هنا بنبني تاب النتايج اللي محتاجة موافقة
   Widget _buildPendingResultsTab() {
     if (_pendingResults.isEmpty) {
-      return const Center(child: Text('No pending results to approve'));
+      return Center(child: Text(context.l10n.noPendingResultsToApprove));
     }
 
     //! هنجمع النتايج حسب المادة عشان نعرضها بشكل منظم
@@ -257,14 +258,14 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
           margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
           child: ExpansionTile(
             title: Text('$courseName ($courseCode)'),
-            subtitle: Text('${courseResults.length} pending results'),
+            subtitle: Text('${courseResults.length} ${context.l10n.pendingResults}'),
             trailing: ElevatedButton(
               onPressed: () => _publishAllResultsForCourse(courseId),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Publish All'),
+              child: Text(context.l10n.publishAll),
             ),
             children:
                 courseResults.map((result) {
@@ -289,7 +290,7 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
                     trailing: IconButton(
                       icon: const Icon(Icons.check_circle, color: Colors.green),
                       onPressed: () => _publishResult(result['id']),
-                      tooltip: 'Publish Result',
+                      tooltip: context.l10n.publishResult,
                     ),
                     onTap: () => _showResultDetails(result),
                   );
@@ -303,7 +304,7 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
   //! هنا بنبني تاب النتايج اللي اتنشرت خلاص
   Widget _buildPublishedResultsTab() {
     if (_publishedResults.isEmpty) {
-      return const Center(child: Text('No published results'));
+      return Center(child: Text(context.l10n.noPublishedResults));
     }
 
     return ListView.builder(
@@ -334,7 +335,7 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
             trailing: IconButton(
               icon: const Icon(Icons.cancel, color: Colors.red),
               onPressed: () => _unpublishResult(result['id']),
-              tooltip: 'Unpublish Result',
+              tooltip: context.l10n.unpublishResult,
             ),
             onTap: () => _showResultDetails(result),
           ),
@@ -396,7 +397,7 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Close'),
+                child: Text(context.l10n.close),
               ),
               if (result['isPublished'] != true)
                 ElevatedButton(
@@ -408,7 +409,7 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
                     backgroundColor: Colors.green,
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text('Publish Result'),
+                  child: Text(context.l10n.publishResult),
                 ),
               if (result['isPublished'] == true)
                 ElevatedButton(
@@ -420,7 +421,7 @@ class _AdminResultsApprovalPageState extends State<AdminResultsApprovalPage>
                     backgroundColor: Colors.red,
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text('Unpublish Result'),
+                  child: Text(context.l10n.unpublishResult),
                 ),
             ],
           ),

@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../dashboard_user.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// Admin only: the results instructors submitted and nobody has approved yet.
 /// Approving publishes the result to the student, exactly like the admin screen
@@ -17,18 +18,17 @@ class ApprovalsPage extends StatelessWidget {
       context: context,
       builder:
           (context) => AlertDialog(
-            title: const Text('Publish this result?'),
-            content: const Text(
-              'The student will see this grade in the app immediately.',
+            title: Text(context.l10n.publishThisResult),
+            content: Text(context.l10n.theStudentWillSeeThisGradeInThe,
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Publish'),
+                child: Text(context.l10n.publish),
               ),
             ],
           ),
@@ -46,7 +46,7 @@ class ApprovalsPage extends StatelessWidget {
         });
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Result published')),
+        SnackBar(content: Text(context.l10n.resultPublished)),
       );
     }
   }
@@ -58,13 +58,11 @@ class ApprovalsPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Results waiting for approval',
+          Text(context.l10n.resultsWaitingForApproval,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Publishing here is the same action as approving in the mobile app.',
+          Text(context.l10n.publishingHereIsTheSameActionAsApproving,
           ),
           const SizedBox(height: 16),
           Expanded(
@@ -86,7 +84,7 @@ class ApprovalsPage extends StatelessWidget {
 
                 final docs = snapshot.data!.docs;
                 if (docs.isEmpty) {
-                  return const Center(child: Text('Nothing waiting. '));
+                  return Center(child: Text(context.l10n.nothingWaiting));
                 }
 
                 return ListView.separated(
@@ -109,7 +107,7 @@ class ApprovalsPage extends StatelessWidget {
                           const SizedBox(width: 12),
                           FilledButton(
                             onPressed: () => _approve(context, docs[index].id),
-                            child: const Text('Publish'),
+                            child: Text(context.l10n.publish),
                           ),
                         ],
                       ),

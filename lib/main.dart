@@ -10,6 +10,9 @@ import 'pages/auth/prelogin.dart';
 import 'pages/student/home.dart';
 import 'pages/auth/instructor_login.dart';
 import 'pages/admin/admin_home.dart';
+import 'l10n/l10n.dart';
+import 'services/app_settings.dart';
+import 'theme/app_theme.dart';
 
 Future<void> testFirebaseConnection() async {
   try {
@@ -49,12 +52,12 @@ void main() async {
   // Log a test event to Firebase Analytics
   await testFirebaseConnection();
 
-  // Hide the status bar
+  // The language and the colour scheme the user picked last time. Both fall
+  // back to the phone's own settings when nothing was picked.
+  await AppSettings.instance.load();
+
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-    ),
+    const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
   );
 
   runApp(const MyApp());
@@ -70,27 +73,37 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      navigatorObservers: [observer],
-      title: 'CIC Hub',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.red.shade900),
-        useMaterial3: true,
-      ),
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const SplashScreen(),
-        '/login': (context) => const LoginPage(),
-        '/prelogin': (context) => const PreLoginPage(),
-        '/instructor-login': (context) => const InstructorLoginPage(),
-        '/home':
-            (context) => const HomePage(
-              userType: 'student',
-              user: {'name': 'Guest Student'},
-            ),
-        '/admin-home':
-            (context) => const AdminHomePage(admin: {'name': 'Admin'}),
+    return ListenableBuilder(
+      listenable: AppSettings.instance,
+      builder: (BuildContext context, Widget? _) {
+        final AppSettings settings = AppSettings.instance;
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          navigatorObservers: [observer],
+          title: 'CIC Hub',
+          // Arabic and English, following the phone until the user picks one in
+          // Settings. Directionality (RTL for Arabic) comes from the locale.
+          locale: settings.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: settings.themeMode,
+          initialRoute: '/',
+          routes: {
+            '/': (context) => const SplashScreen(),
+            '/login': (context) => const LoginPage(),
+            '/prelogin': (context) => const PreLoginPage(),
+            '/instructor-login': (context) => const InstructorLoginPage(),
+            '/home':
+                (context) => const HomePage(
+                  userType: 'student',
+                  user: {'name': 'Guest Student'},
+                ),
+            '/admin-home':
+                (context) => const AdminHomePage(admin: {'name': 'Admin'}),
+          },
+        );
       },
     );
   }

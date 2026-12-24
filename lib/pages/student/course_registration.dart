@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/student_directory.dart';
 import 'package:flutter/foundation.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class CourseRegistration extends StatefulWidget {
   final String? studentId;
@@ -116,10 +118,10 @@ class _CourseRegistrationState extends State<CourseRegistration> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: AppBar(
-        backgroundColor: Colors.red.shade900,
-        title: const Text('Course Registration'),
+        backgroundColor: AppTheme.brandFill(context),
+        title: Text(context.l10n.courseRegistration),
         actions: [
           Stack(
             children: [
@@ -134,7 +136,7 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                   child: Container(
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     constraints: const BoxConstraints(
@@ -144,7 +146,7 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                     child: Text(
                       '${_selectedCourses.length}',
                       style: TextStyle(
-                        color: Colors.red.shade900,
+                        color: Theme.of(context).colorScheme.primary,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -163,7 +165,7 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                 onRefresh: _loadCourses,
                 child:
                     _availableCourses.isEmpty
-                        ? Center(child: Text('No courses available'))
+                        ? Center(child: Text(context.l10n.noCoursesAvailable))
                         : ListView.builder(
                           padding: const EdgeInsets.all(16),
                           itemCount: _availableCourses.length,
@@ -209,7 +211,7 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                     const SizedBox(height: 4),
                     Text(
                       course['instructor'] ?? 'No Instructor Assigned',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
                     ),
                   ],
                 ),
@@ -256,18 +258,16 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Available Time Slots:',
+                Text(context.l10n.availableTimeSlots,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 if (course['availableSlots'] == null ||
                     course['availableSlots'].isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 16.0),
                     child: Center(
-                      child: Text(
-                        'No lecture schedules available for this course',
+                      child: Text(context.l10n.noLectureSchedulesAvailableForThisCourse,
                         style: TextStyle(
                           fontStyle: FontStyle.italic,
                           color: Colors.grey,
@@ -380,9 +380,8 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                 ),
                 const SizedBox(height: 16),
                 if (_selectedCourses.isEmpty)
-                  const Center(
-                    child: Text(
-                      'No courses selected',
+                  Center(
+                    child: Text(context.l10n.noCoursesSelected,
                       style: TextStyle(color: Colors.grey, fontSize: 16),
                     ),
                   )
@@ -441,13 +440,13 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                         _registerCourses();
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red.shade900,
+                        backgroundColor: AppTheme.brandFill(context),
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text('Register Selected Courses'),
+                      child: Text(context.l10n.registerSelectedCourses),
                     ),
                   ),
               ],
@@ -465,9 +464,9 @@ class _CourseRegistrationState extends State<CourseRegistration> {
         return AlertDialog(
           content: Row(
             children: [
-              CircularProgressIndicator(color: Colors.red.shade900),
+              CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
               const SizedBox(width: 16),
-              const Text("Registering courses..."),
+              Text(context.l10n.registeringCourses),
             ],
           ),
         );
@@ -521,13 +520,13 @@ class _CourseRegistrationState extends State<CourseRegistration> {
           context: context,
           builder:
               (context) => AlertDialog(
-                title: Text('Course Limit Exceeded'),
+                title: Text(context.l10n.courseLimitExceeded),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.warning_amber_rounded,
-                      color: Colors.red.shade900,
+                      color: Theme.of(context).colorScheme.primary,
                       size: 50,
                     ),
                     const SizedBox(height: 16),
@@ -545,7 +544,7 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('OK'),
+                    child: Text(context.l10n.ok),
                   ),
                 ],
               ),
@@ -577,18 +576,17 @@ class _CourseRegistrationState extends State<CourseRegistration> {
           context: context,
           builder:
               (context) => AlertDialog(
-                title: Text('Payment Required'),
+                title: Text(context.l10n.paymentRequired),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.payment_outlined,
-                      color: Colors.red.shade900,
+                      color: Theme.of(context).colorScheme.primary,
                       size: 50,
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Please pay your fees before registering for courses.',
+                    Text(context.l10n.pleasePayYourFeesBeforeRegisteringForCourses,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
@@ -604,17 +602,17 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
+                    child: Text(context.l10n.cancel),
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red.shade900,
+                      backgroundColor: AppTheme.brandFill(context),
                     ),
                     onPressed: () {
                       Navigator.pop(context);
                       Navigator.pushNamed(context, '/payment');
                     },
-                    child: const Text('Go to Payment'),
+                    child: Text(context.l10n.goToPayment),
                   ),
                 ],
               ),
@@ -665,13 +663,13 @@ class _CourseRegistrationState extends State<CourseRegistration> {
               context: context,
               builder:
                   (context) => AlertDialog(
-                    title: Text('Prerequisite Required'),
+                    title: Text(context.l10n.prerequisiteRequired),
                     content: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           Icons.school_outlined,
-                          color: Colors.red.shade900,
+                          color: Theme.of(context).colorScheme.primary,
                           size: 50,
                         ),
                         const SizedBox(height: 16),
@@ -684,7 +682,7 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('OK'),
+                        child: Text(context.l10n.ok),
                       ),
                     ],
                   ),
@@ -743,12 +741,12 @@ class _CourseRegistrationState extends State<CourseRegistration> {
 
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Registration submitted. Each course stays pending until the administration approves it.',
+              context.l10n.coursesRegisteredSuccessfullyTheyWillNowAppearIn,
             ),
             backgroundColor: Colors.green,
-            duration: Duration(seconds: 3),
+            duration: const Duration(seconds: 3),
           ),
         );
       }

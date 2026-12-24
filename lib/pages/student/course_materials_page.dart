@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../models/course_content_models.dart';
 import '../../services/course_content_service.dart';
 import 'assignments_page.dart';
+import 'package:cic_hub/l10n/l10n.dart';
 
 /// Student: the published content of one course, grouped by module.
 class CourseMaterialsPage extends StatefulWidget {
@@ -37,7 +38,7 @@ class _CourseMaterialsPageState extends State<CourseMaterialsPage> {
                   ),
                 ),
             icon: const Icon(Icons.assignment_outlined, size: 18),
-            label: const Text('Assignments'),
+            label: Text(context.l10n.assignments),
           ),
         ],
       ),
@@ -55,8 +56,8 @@ class _CourseMaterialsPageState extends State<CourseMaterialsPage> {
 
           final modules = moduleSnapshot.data!;
           if (modules.isEmpty) {
-            return const Center(
-              child: Text('Your instructor has not published content yet.'),
+            return Center(
+              child: Text(context.l10n.yourInstructorHasNotPublishedContentYet),
             );
           }
 
@@ -81,10 +82,10 @@ class _CourseMaterialsPageState extends State<CourseMaterialsPage> {
                       subtitle: Text('${moduleMaterials.length} item(s)'),
                       children:
                           moduleMaterials.isEmpty
-                              ? const [
+                              ? [
                                 Padding(
                                   padding: EdgeInsets.all(16),
-                                  child: Text('Nothing in this module yet.'),
+                                  child: Text(context.l10n.nothingInThisModuleYet),
                                 ),
                               ]
                               : moduleMaterials
@@ -103,7 +104,7 @@ class _CourseMaterialsPageState extends State<CourseMaterialsPage> {
                                         maxLines: 2,
                                       ),
                                       trailing: IconButton(
-                                        tooltip: 'Copy link',
+                                        tooltip: context.l10n.copyLink,
                                         icon: const Icon(Icons.copy),
                                         onPressed: () {
                                           Clipboard.setData(
@@ -112,8 +113,8 @@ class _CourseMaterialsPageState extends State<CourseMaterialsPage> {
                                           ScaffoldMessenger.of(
                                             context,
                                           ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text('Link copied'),
+                                            SnackBar(
+                                              content: Text(context.l10n.linkCopied),
                                             ),
                                           );
                                         },

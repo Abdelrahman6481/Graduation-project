@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../dashboard_user.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// Student view. Reads only documents that carry this account's uid, which is
 /// exactly what the Firestore rules allow.
@@ -17,8 +18,7 @@ class MyRecordsPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'My published results',
+          Text(context.l10n.myPublishedResults,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 16),
@@ -42,7 +42,7 @@ class MyRecordsPage extends StatelessWidget {
 
                 final docs = snapshot.data!.docs;
                 if (docs.isEmpty) {
-                  return const Center(child: Text('No published results yet.'));
+                  return Center(child: Text(context.l10n.noPublishedResultsYet));
                 }
 
                 return ListView.separated(

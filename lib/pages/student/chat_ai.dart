@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/student_directory.dart';
 import 'package:flutter/foundation.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class ChatAI extends StatefulWidget {
   final String? studentId;
@@ -116,11 +118,10 @@ class _ChatAIState extends State<ChatAI> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: AppBar(
-        backgroundColor: Colors.red.shade900,
-        title: const Text(
-          'AI Assistant',
+        backgroundColor: AppTheme.brandFill(context),
+        title: Text(context.l10n.aiAssistant,
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w500,
@@ -141,14 +142,13 @@ class _ChatAIState extends State<ChatAI> {
                           Icon(
                             Icons.chat_bubble_outline,
                             size: 64,
-                            color: Colors.red.shade200,
+                            color: AppTheme.softBorder(context),
                           ),
                           const SizedBox(height: 16),
-                          Text(
-                            'Start a conversation with AI',
+                          Text(context.l10n.startAConversationWithAI,
                             style: TextStyle(
                               fontSize: 18,
-                              color: Colors.red.shade900,
+                              color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -174,13 +174,12 @@ class _ChatAIState extends State<ChatAI> {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.red.shade900,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                   const SizedBox(width: 16),
-                  Text(
-                    'AI is typing...',
-                    style: TextStyle(color: Colors.red.shade900, fontSize: 14),
+                  Text(context.l10n.aiIsTyping,
+                    style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 14),
                   ),
                 ],
               ),
@@ -204,14 +203,14 @@ class _ChatAIState extends State<ChatAI> {
                   child: TextField(
                     controller: _messageController,
                     decoration: InputDecoration(
-                      hintText: 'Type your message...',
-                      hintStyle: TextStyle(color: Colors.red.shade200),
+                      hintText: context.l10n.typeYourMessage,
+                      hintStyle: TextStyle(color: AppTheme.softBorder(context)),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
                         borderSide: BorderSide.none,
                       ),
                       filled: true,
-                      fillColor: Colors.red.shade50,
+                      fillColor: AppTheme.softSurface(context),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 10,
@@ -225,7 +224,7 @@ class _ChatAIState extends State<ChatAI> {
                 const SizedBox(width: 8),
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.red.shade900,
+                    color: Theme.of(context).colorScheme.primary,
                     shape: BoxShape.circle,
                   ),
                   child: IconButton(
@@ -252,8 +251,8 @@ class _ChatAIState extends State<ChatAI> {
         children: [
           if (!isUser) ...[
             CircleAvatar(
-              backgroundColor: Colors.red.shade100,
-              child: Icon(Icons.smart_toy_outlined, color: Colors.red.shade900),
+              backgroundColor: AppTheme.softSurface(context),
+              child: Icon(Icons.smart_toy_outlined, color: Theme.of(context).colorScheme.primary),
             ),
             const SizedBox(width: 8),
           ],
@@ -261,7 +260,7 @@ class _ChatAIState extends State<ChatAI> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: isUser ? Colors.red.shade900 : Colors.red.shade50,
+                color: isUser ? Theme.of(context).colorScheme.primary : AppTheme.softSurface(context),
                 borderRadius: BorderRadius.circular(20).copyWith(
                   bottomRight: isUser ? const Radius.circular(0) : null,
                   bottomLeft: !isUser ? const Radius.circular(0) : null,
@@ -270,7 +269,7 @@ class _ChatAIState extends State<ChatAI> {
               child: Text(
                 message['text'] as String,
                 style: TextStyle(
-                  color: isUser ? Colors.white : Colors.red.shade900,
+                  color: isUser ? Colors.white : Theme.of(context).colorScheme.primary,
                   fontSize: 16,
                 ),
               ),
@@ -279,8 +278,8 @@ class _ChatAIState extends State<ChatAI> {
           if (isUser) ...[
             const SizedBox(width: 8),
             CircleAvatar(
-              backgroundColor: Colors.red.shade100,
-              child: Icon(Icons.person_outline, color: Colors.red.shade900),
+              backgroundColor: AppTheme.softSurface(context),
+              child: Icon(Icons.person_outline, color: Theme.of(context).colorScheme.primary),
             ),
           ],
         ],

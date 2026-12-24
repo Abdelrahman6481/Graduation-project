@@ -3,6 +3,8 @@ import 'package:cic_hub/pages/student/home.dart';
 import 'package:cic_hub/pages/admin/admin_home.dart';
 import '../../services/auth_service.dart';
 import '../instructor/instructor_home.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -46,7 +48,7 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     if (!result.success) {
-      _showError(result.message ?? 'Invalid email or password');
+      _showError(result.localizedMessage(context.l10n));
       return;
     }
 
@@ -80,7 +82,7 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _resetPassword() async {
     final String email = _emailController.text.trim();
     if (email.isEmpty) {
-      _showError('Enter your email first, then tap Forgot Password.');
+      _showError(context.l10n.authEnterEmailFirst);
       return;
     }
 
@@ -99,8 +101,8 @@ class _LoginPageState extends State<LoginPage> {
       SnackBar(
         content: Text(
           sent
-              ? 'Password reset link sent to $email'
-              : 'Could not send the reset link. Check the email address.',
+              ? context.l10n.authResetSent(email)
+              : context.l10n.authResetFailed,
         ),
       ),
     );
@@ -116,7 +118,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           // Background Design
@@ -132,7 +134,7 @@ class _LoginPageState extends State<LoginPage> {
               width: 300,
               height: 300,
               decoration: BoxDecoration(
-                color: Colors.red.shade900.withAlpha(25),
+                color: Theme.of(context).colorScheme.primary.withAlpha(25),
                 shape: BoxShape.circle,
               ),
             ),
@@ -144,7 +146,7 @@ class _LoginPageState extends State<LoginPage> {
               width: 200,
               height: 200,
               decoration: BoxDecoration(
-                color: Colors.red.shade900.withAlpha(25),
+                color: Theme.of(context).colorScheme.primary.withAlpha(25),
                 shape: BoxShape.circle,
               ),
             ),
@@ -164,7 +166,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(30),
                           boxShadow: [
                             BoxShadow(
@@ -181,12 +183,11 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 50),
                     // Welcome Text
                     Center(
-                      child: Text(
-                        "Welcome back",
+                      child: Text(context.l10n.welcomeBack,
                         style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w600,
-                          color: Colors.grey[800],
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -194,29 +195,29 @@ class _LoginPageState extends State<LoginPage> {
                     // Email Field
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.grey[100],
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         decoration: InputDecoration(
-                          hintText: "Email",
+                          hintText: context.l10n.email,
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.all(20),
                           prefixIcon: Icon(
                             Icons.email,
-                            color: Colors.red.shade900,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your email';
+                            return context.l10n.validationEnterEmail;
                           }
                           if (!RegExp(
                             r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
                           ).hasMatch(value)) {
-                            return 'Please enter a valid email';
+                            return context.l10n.validationEnterValidEmail;
                           }
                           return null;
                         },
@@ -226,24 +227,24 @@ class _LoginPageState extends State<LoginPage> {
                     // Password Field
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.grey[100],
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: TextFormField(
                         controller: _passwordController,
                         obscureText: true,
                         decoration: InputDecoration(
-                          hintText: "Password",
+                          hintText: context.l10n.password,
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.all(20),
                           prefixIcon: Icon(
                             Icons.lock,
-                            color: Colors.red.shade900,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your password';
+                            return context.l10n.validationEnterPassword;
                           }
                           if (value.length < 6) {
                             return 'Password must be at least 6 characters';
@@ -255,13 +256,12 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 12),
                     // Forgot Password
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: TextButton(
                         onPressed: _isLoading ? null : _resetPassword,
-                        child: Text(
-                          "Forgot Password?",
+                        child: Text(context.l10n.forgotPassword,
                           style: TextStyle(
-                            color: Colors.grey[600],
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -274,12 +274,12 @@ class _LoginPageState extends State<LoginPage> {
                       height: 60,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Colors.red.shade900, Colors.red.shade800],
+                          colors: [Theme.of(context).colorScheme.primary, Colors.red.shade800],
                         ),
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.red.shade900.withAlpha(76),
+                            color: Theme.of(context).colorScheme.primary.withAlpha(76),
                             blurRadius: 10,
                             offset: const Offset(0, 5),
                           ),
@@ -299,8 +299,7 @@ class _LoginPageState extends State<LoginPage> {
                                 ? const CircularProgressIndicator(
                                   color: Colors.white,
                                 )
-                                : const Text(
-                                  "Sign In",
+                                : Text(context.l10n.signIn,
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 18,
@@ -317,12 +316,11 @@ class _LoginPageState extends State<LoginPage> {
                         onPressed: () {},
                         icon: Icon(
                           Icons.help_outline,
-                          color: Colors.red.shade900,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
-                        label: Text(
-                          "Need Help?",
+                        label: Text(context.l10n.needHelp,
                           style: TextStyle(
-                            color: Colors.red.shade900,
+                            color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -333,9 +331,9 @@ class _LoginPageState extends State<LoginPage> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Colors.red.shade50,
+                          color: AppTheme.softSurface(context),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.red.shade200),
+                          border: Border.all(color: AppTheme.softBorder(context)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,7 +341,7 @@ class _LoginPageState extends State<LoginPage> {
                             Text(
                               _errorMessage!,
                               style: TextStyle(
-                                color: Colors.red.shade900,
+                                color: Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -352,7 +350,7 @@ class _LoginPageState extends State<LoginPage> {
                               Text(
                                 _debugInfo!,
                                 style: TextStyle(
-                                  color: Colors.grey[600],
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   fontSize: 12,
                                 ),
                               ),

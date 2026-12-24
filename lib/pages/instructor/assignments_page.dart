@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../services/assignment_service.dart';
+import 'package:cic_hub/l10n/l10n.dart';
 
 /// Instructor: create assignments for a course and grade the submissions.
 class InstructorAssignmentsPage extends StatefulWidget {
@@ -31,15 +32,15 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
           (context) => StatefulBuilder(
             builder:
                 (context, setDialogState) => AlertDialog(
-                  title: const Text('New assignment'),
+                  title: Text(context.l10n.newAssignment),
                   content: SingleChildScrollView(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         TextField(
                           controller: titleController,
-                          decoration: const InputDecoration(
-                            labelText: 'Title',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.title,
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -47,8 +48,8 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
                         TextField(
                           controller: descriptionController,
                           maxLines: 3,
-                          decoration: const InputDecoration(
-                            labelText: 'Description',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.description,
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -56,8 +57,8 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
                         TextField(
                           controller: pointsController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Max points',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.maxPoints,
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -85,13 +86,13 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
                                   });
                                 }
                               },
-                              child: const Text('Pick date'),
+                              child: Text(context.l10n.pickDate),
                             ),
                           ],
                         ),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('Visible to students'),
+                          title: Text(context.l10n.visibleToStudents),
                           value: published,
                           onChanged:
                               (value) => setDialogState(() {
@@ -104,11 +105,11 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.cancel),
                     ),
                     FilledButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Create'),
+                      child: Text(context.l10n.create),
                     ),
                   ],
                 ),
@@ -158,8 +159,8 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
                 TextField(
                   controller: feedbackController,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Feedback',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.feedback,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -168,11 +169,11 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Save'),
+                child: Text(context.l10n.save),
               ),
             ],
           ),
@@ -196,7 +197,7 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _createAssignment,
         icon: const Icon(Icons.add),
-        label: const Text('New assignment'),
+        label: Text(context.l10n.newAssignment),
       ),
       body: StreamBuilder<List<Map<String, dynamic>>>(
         stream: _service.assignmentsStream(_courseId),
@@ -209,11 +210,11 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
           }
           final assignments = snapshot.data!;
           if (assignments.isEmpty) {
-            return const Center(child: Text('No assignments yet.'));
+            return Center(child: Text(context.l10n.noAssignmentsYet));
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 88),
             itemCount: assignments.length,
             itemBuilder: (context, index) {
               final assignment = assignments[index];
@@ -236,7 +237,7 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
                     '${assignment['published'] == true ? 'visible' : 'hidden'}',
                   ),
                   trailing: IconButton(
-                    tooltip: 'Delete',
+                    tooltip: context.l10n.delete,
                     icon: const Icon(Icons.delete_outline),
                     onPressed:
                         () => _service.deleteAssignment(
@@ -251,9 +252,9 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
                       builder: (context, submissionSnapshot) {
                         final submissions = submissionSnapshot.data ?? const [];
                         if (submissions.isEmpty) {
-                          return const Padding(
+                          return Padding(
                             padding: EdgeInsets.all(16),
-                            child: Text('No submissions yet.'),
+                            child: Text(context.l10n.noSubmissionsYet),
                           );
                         }
                         return Column(
@@ -273,7 +274,7 @@ class _InstructorAssignmentsPageState extends State<InstructorAssignmentsPage> {
                                       trailing: TextButton(
                                         onPressed:
                                             () => _grade(submission, maxPoints),
-                                        child: const Text('Grade'),
+                                        child: Text(context.l10n.grade),
                                       ),
                                     ),
                                   )

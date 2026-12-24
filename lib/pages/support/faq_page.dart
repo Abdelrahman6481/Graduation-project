@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class FAQPage extends StatefulWidget {
   const FAQPage({super.key});
@@ -104,11 +106,10 @@ class _FAQPageState extends State<FAQPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: AppBar(
-        backgroundColor: Colors.red.shade900,
-        title: const Text(
-          'Frequently Asked Questions',
+        backgroundColor: AppTheme.brandFill(context),
+        title: Text(context.l10n.frequentlyAskedQuestions,
           style: TextStyle(color: Colors.white),
         ),
         elevation: 0,
@@ -120,7 +121,7 @@ class _FAQPageState extends State<FAQPage> {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.red.shade900,
+              color: Theme.of(context).colorScheme.primary,
               borderRadius: const BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -129,8 +130,7 @@ class _FAQPageState extends State<FAQPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Find Answers',
+                Text(context.l10n.findAnswers,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 24,
@@ -138,8 +138,7 @@ class _FAQPageState extends State<FAQPage> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
-                  'Browse through our frequently asked questions',
+                Text(context.l10n.browseThroughOurFrequentlyAskedQuestions,
                   style: TextStyle(
                     color: Colors.white.withOpacity(0.8),
                     fontSize: 16,
@@ -169,7 +168,7 @@ class _FAQPageState extends State<FAQPage> {
                   },
                   child: Container(
                     width: 100,
-                    margin: const EdgeInsets.only(right: 15),
+                    margin: const EdgeInsetsDirectional.only(end: 15),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? category['color'].withOpacity(0.2)
@@ -195,7 +194,7 @@ class _FAQPageState extends State<FAQPage> {
                           style: TextStyle(
                             color: isSelected
                                 ? category['color']
-                                : Colors.grey[800],
+                                : Theme.of(context).colorScheme.onSurface,
                             fontWeight:
                                 isSelected ? FontWeight.bold : FontWeight.normal,
                             fontSize: 12,
@@ -240,7 +239,7 @@ class _FAQPageState extends State<FAQPage> {
       child: ExpansionTile(
         tilePadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
         childrenPadding:
-            const EdgeInsets.only(left: 20, right: 20, bottom: 20),
+            const EdgeInsetsDirectional.only(start: 20, end: 20, bottom: 20),
         title: Text(
           question,
           style: const TextStyle(
@@ -258,7 +257,7 @@ class _FAQPageState extends State<FAQPage> {
             answer,
             style: TextStyle(
               fontSize: 15,
-              color: Colors.grey[800],
+              color: Theme.of(context).colorScheme.onSurface,
               height: 1.5,
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../dashboard_user.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// Admin only. Reads the `students` collection, which the rules allow for
 /// staff.
@@ -26,17 +27,16 @@ class _StudentsPageState extends State<StudentsPage> {
         children: [
           Row(
             children: [
-              Text(
-                'Students',
+              Text(context.l10n.students,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(width: 24),
               SizedBox(
                 width: 280,
                 child: TextField(
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     prefixIcon: Icon(Icons.search),
-                    hintText: 'Search by name or email',
+                    hintText: context.l10n.searchByNameOrEmail,
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -74,7 +74,7 @@ class _StudentsPageState extends State<StudentsPage> {
                     }).toList();
 
                 if (docs.isEmpty) {
-                  return const Center(child: Text('No students match.'));
+                  return Center(child: Text(context.l10n.noStudentsMatch));
                 }
 
                 return ListView.separated(

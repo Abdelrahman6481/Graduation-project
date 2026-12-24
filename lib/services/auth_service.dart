@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:cic_hub/l10n/l10n.dart';
+
 /// Outcome of a sign-in attempt.
 class AuthResult {
   final bool success;
@@ -14,12 +16,46 @@ class AuthResult {
 
   final String? message;
 
+  /// A stable identifier for the failure ('banned', 'invalid-credential', ...),
+  /// so the screens can show the reason in the user's language instead of the
+  /// English text in [message].
+  final String? code;
+
   const AuthResult({
     required this.success,
     this.userType,
     this.userData,
     this.message,
+    this.code,
   });
+
+  /// The reason for the failure, in the language the app is running in.
+  String localizedMessage(AppLocalizations l10n) {
+    switch (code) {
+      case 'not-set-up':
+        return l10n.authNotSetUp;
+      case 'missing-role':
+        return l10n.authMissingRole;
+      case 'profile-missing':
+        return l10n.authProfileMissing;
+      case 'banned':
+        return l10n.yourAccountHasBeenBannedPleaseContactAdmin;
+      case 'user-not-found':
+      case 'wrong-password':
+      case 'invalid-credential':
+        return l10n.authInvalidCredentials;
+      case 'invalid-email':
+        return l10n.authInvalidEmail;
+      case 'user-disabled':
+        return l10n.authUserDisabled;
+      case 'too-many-requests':
+        return l10n.authTooManyRequests;
+      case 'network-request-failed':
+        return l10n.authNetworkError;
+      default:
+        return message ?? l10n.authLoginFailed;
+    }
+  }
 }
 
 /// Sign-in backed by Firebase Authentication.
@@ -56,8 +92,9 @@ class AuthService {
 
       if (!userDoc.exists) {
         await _auth.signOut();
-        return const AuthResult(
+        return AuthResult(
           success: false,
+          code: 'not-set-up',
           message:
               'This account is not set up in the app yet. Please contact the administration.',
         );
@@ -70,8 +107,9 @@ class AuthService {
 
       if (collection.isEmpty || profileId.isEmpty) {
         await _auth.signOut();
-        return const AuthResult(
+        return AuthResult(
           success: false,
+          code: 'missing-role',
           message:
               'This account is missing its role. Please contact the administration.',
         );
@@ -82,8 +120,9 @@ class AuthService {
 
       if (!profileDoc.exists) {
         await _auth.signOut();
-        return const AuthResult(
+        return AuthResult(
           success: false,
+          code: 'profile-missing',
           message:
               'Your profile could not be found. Please contact the administration.',
         );
@@ -93,8 +132,9 @@ class AuthService {
 
       if (role == 'student' && profile['isBanned'] == true) {
         await _auth.signOut();
-        return const AuthResult(
+        return AuthResult(
           success: false,
+          code: 'banned',
           message: 'Your account has been banned. Please contact admin.',
         );
       }
@@ -116,12 +156,20 @@ class AuthService {
         userData: {...profile, 'id': profileId, 'uid': user.uid},
       );
     } on FirebaseAuthException catch (e) {
-      return AuthResult(success: false, message: _messageForCode(e.code));
+      return AuthResult(
+        success: false,
+        code: e.code,
+        message: _messageForCode(e.code),
+      );
     } catch (e) {
       if (kDebugMode) {
         debugPrint('Login error: $e');
       }
-      return AuthResult(success: false, message: 'Login failed: $e');
+      return AuthResult(
+        success: false,
+        code: 'unknown',
+        message: 'Login failed: $e',
+      );
     }
   }
 

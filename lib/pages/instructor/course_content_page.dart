@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/course_content_models.dart';
 import '../../services/course_content_service.dart';
 import 'assignments_page.dart';
+import 'package:cic_hub/l10n/l10n.dart';
 
 /// Instructor: build the course content - modules, and materials inside them.
 class CourseContentPage extends StatefulWidget {
@@ -28,20 +29,20 @@ class _CourseContentPageState extends State<CourseContentPage> {
           (context) => StatefulBuilder(
             builder:
                 (context, setDialogState) => AlertDialog(
-                  title: const Text('New module'),
+                  title: Text(context.l10n.newModule),
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       TextField(
                         controller: titleController,
-                        decoration: const InputDecoration(
-                          labelText: 'Module title',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.moduleTitle,
                           border: OutlineInputBorder(),
                         ),
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Visible to students'),
+                        title: Text(context.l10n.visibleToStudents),
                         value: published,
                         onChanged:
                             (value) => setDialogState(() {
@@ -53,11 +54,11 @@ class _CourseContentPageState extends State<CourseContentPage> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.cancel),
                     ),
                     FilledButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Add'),
+                      child: Text(context.l10n.add),
                     ),
                   ],
                 ),
@@ -78,7 +79,7 @@ class _CourseContentPageState extends State<CourseContentPage> {
   Future<void> _addMaterial(List<CourseModule> modules) async {
     if (modules.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Create a module first.')),
+        SnackBar(content: Text(context.l10n.createAModuleFirst)),
       );
       return;
     }
@@ -95,15 +96,15 @@ class _CourseContentPageState extends State<CourseContentPage> {
           (context) => StatefulBuilder(
             builder:
                 (context, setDialogState) => AlertDialog(
-                  title: const Text('New material'),
+                  title: Text(context.l10n.newMaterial),
                   content: SingleChildScrollView(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         DropdownButtonFormField<String>(
                           initialValue: moduleId,
-                          decoration: const InputDecoration(
-                            labelText: 'Module',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.module,
                             border: OutlineInputBorder(),
                           ),
                           items:
@@ -120,25 +121,25 @@ class _CourseContentPageState extends State<CourseContentPage> {
                                 moduleId = value ?? moduleId;
                               }),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         TextField(
                           controller: titleController,
-                          decoration: const InputDecoration(
-                            labelText: 'Title',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.title,
                             border: OutlineInputBorder(),
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         DropdownButtonFormField<String>(
                           initialValue: type,
-                          decoration: const InputDecoration(
-                            labelText: 'Type',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.typeLabel,
                             border: OutlineInputBorder(),
                           ),
-                          items: const [
-                            DropdownMenuItem(value: 'link', child: Text('Link')),
-                            DropdownMenuItem(value: 'video', child: Text('Video')),
-                            DropdownMenuItem(value: 'file', child: Text('File')),
+                          items: [
+                            DropdownMenuItem(value: 'link', child: Text(context.l10n.link)),
+                            DropdownMenuItem(value: 'video', child: Text(context.l10n.video)),
+                            DropdownMenuItem(value: 'file', child: Text(context.l10n.file)),
                           ],
                           onChanged:
                               (value) => setDialogState(() {
@@ -148,15 +149,15 @@ class _CourseContentPageState extends State<CourseContentPage> {
                         const SizedBox(height: 12),
                         TextField(
                           controller: urlController,
-                          decoration: const InputDecoration(
-                            labelText: 'URL',
-                            helperText: 'Paste the link to the material',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.url,
+                            helperText: context.l10n.pasteTheLinkToTheMaterial,
                             border: OutlineInputBorder(),
                           ),
                         ),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('Visible to students'),
+                          title: Text(context.l10n.visibleToStudents),
                           value: published,
                           onChanged:
                               (value) => setDialogState(() {
@@ -169,11 +170,11 @@ class _CourseContentPageState extends State<CourseContentPage> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.cancel),
                     ),
                     FilledButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Add'),
+                      child: Text(context.l10n.add),
                     ),
                   ],
                 ),
@@ -214,7 +215,7 @@ class _CourseContentPageState extends State<CourseContentPage> {
                   ),
                 ),
             icon: const Icon(Icons.assignment_outlined, size: 18),
-            label: const Text('Assignments'),
+            label: Text(context.l10n.assignments),
           ),
         ],
       ),
@@ -242,9 +243,8 @@ class _CourseContentPageState extends State<CourseContentPage> {
                   Expanded(
                     child:
                         modules.isEmpty
-                            ? const Center(
-                              child: Text(
-                                'No modules yet. Add the first one below.',
+                            ? Center(
+                              child: Text(context.l10n.noModulesYetAddTheFirstOneBelow,
                               ),
                             )
                             : ListView.builder(
@@ -285,7 +285,7 @@ class _CourseContentPageState extends State<CourseContentPage> {
                                               ),
                                         ),
                                         IconButton(
-                                          tooltip: 'Delete module',
+                                          tooltip: context.l10n.deleteModule,
                                           icon: const Icon(Icons.delete_outline),
                                           onPressed:
                                               () => _service.deleteModule(
@@ -297,10 +297,10 @@ class _CourseContentPageState extends State<CourseContentPage> {
                                     ),
                                     children:
                                         moduleMaterials.isEmpty
-                                            ? const [
+                                            ? [
                                               Padding(
                                                 padding: EdgeInsets.all(16),
-                                                child: Text('No materials yet.'),
+                                                child: Text(context.l10n.noMaterialsYet),
                                               ),
                                             ]
                                             : moduleMaterials
@@ -345,7 +345,7 @@ class _CourseContentPageState extends State<CourseContentPage> {
                           child: OutlinedButton.icon(
                             onPressed: () => _addModule(modules),
                             icon: const Icon(Icons.create_new_folder_outlined),
-                            label: const Text('New module'),
+                            label: Text(context.l10n.newModule),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -353,7 +353,7 @@ class _CourseContentPageState extends State<CourseContentPage> {
                           child: FilledButton.icon(
                             onPressed: () => _addMaterial(modules),
                             icon: const Icon(Icons.add_link),
-                            label: const Text('New material'),
+                            label: Text(context.l10n.newMaterial),
                           ),
                         ),
                       ],

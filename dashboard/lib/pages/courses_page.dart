@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../dashboard_user.dart';
 import 'course_detail_page.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// Courses for everyone. An instructor sees the courses assigned to them
 /// (`courses.instructorId`), which is the field the mobile app already writes.
@@ -24,7 +25,7 @@ class CoursesPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Courses', style: Theme.of(context).textTheme.headlineSmall),
+          Text(context.l10n.courses, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 16),
           Expanded(
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -41,7 +42,7 @@ class CoursesPage extends StatelessWidget {
 
                 final docs = snapshot.data!.docs;
                 if (docs.isEmpty) {
-                  return const Center(child: Text('No courses yet.'));
+                  return Center(child: Text(context.l10n.noCoursesYet));
                 }
 
                 return ListView.separated(

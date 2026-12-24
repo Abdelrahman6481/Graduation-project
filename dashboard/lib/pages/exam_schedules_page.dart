@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../dashboard_user.dart';
 import '../exam_schedule_utils.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// Admin: the exam timetable.
 ///
@@ -49,8 +50,8 @@ class _ExamSchedulesPageState extends State<ExamSchedulesPage> {
     if (!mounted) return;
     if (courses.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Create a course before scheduling an exam.'),
+        SnackBar(
+          content: Text(context.l10n.createACourseBeforeSchedulingAnExam),
         ),
       );
       return;
@@ -86,8 +87,8 @@ class _ExamSchedulesPageState extends State<ExamSchedulesPage> {
                         children: [
                           DropdownButtonFormField<String>(
                             initialValue: courseId,
-                            decoration: const InputDecoration(
-                              labelText: 'Course',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.course,
                               border: OutlineInputBorder(),
                             ),
                             items:
@@ -109,32 +110,32 @@ class _ExamSchedulesPageState extends State<ExamSchedulesPage> {
                           const SizedBox(height: 12),
                           TextField(
                             controller: date,
-                            decoration: const InputDecoration(
-                              labelText: 'Date (YYYY-MM-DD)',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.dateYYYYMMDD,
                               border: OutlineInputBorder(),
                             ),
                           ),
                           const SizedBox(height: 12),
                           TextField(
                             controller: time,
-                            decoration: const InputDecoration(
-                              labelText: 'Time (HH:MM)',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.timeHHMM,
                               border: OutlineInputBorder(),
                             ),
                           ),
                           const SizedBox(height: 12),
                           TextField(
                             controller: location,
-                            decoration: const InputDecoration(
-                              labelText: 'Room',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.room,
                               border: OutlineInputBorder(),
                             ),
                           ),
                           const SizedBox(height: 12),
                           TextField(
                             controller: duration,
-                            decoration: const InputDecoration(
-                              labelText: 'Duration (e.g. 2 hours)',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.durationEG2Hours,
                               border: OutlineInputBorder(),
                             ),
                           ),
@@ -155,7 +156,7 @@ class _ExamSchedulesPageState extends State<ExamSchedulesPage> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.cancel),
                     ),
                     FilledButton(
                       onPressed: () {
@@ -224,18 +225,18 @@ class _ExamSchedulesPageState extends State<ExamSchedulesPage> {
       context: context,
       builder:
           (context) => AlertDialog(
-            title: const Text('Delete exam'),
+            title: Text(context.l10n.deleteExam),
             content: Text(
               'Remove the ${exam['courseName'] ?? 'exam'} exam on ${exam['date'] ?? ''}?',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Delete'),
+                child: Text(context.l10n.delete),
               ),
             ],
           ),
@@ -245,7 +246,7 @@ class _ExamSchedulesPageState extends State<ExamSchedulesPage> {
       await _exams.doc(exam['id'].toString()).delete();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Exam deleted')),
+        SnackBar(content: Text(context.l10n.examDeleted)),
       );
     } catch (e) {
       if (!mounted) return;
@@ -265,15 +266,14 @@ class _ExamSchedulesPageState extends State<ExamSchedulesPage> {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'Exam schedule',
+                child: Text(context.l10n.examSchedule2,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ),
               FilledButton.icon(
                 onPressed: () => _showForm(),
                 icon: const Icon(Icons.add),
-                label: const Text('New exam'),
+                label: Text(context.l10n.newExam),
               ),
             ],
           ),
@@ -295,7 +295,7 @@ class _ExamSchedulesPageState extends State<ExamSchedulesPage> {
 
                 final docs = snapshot.data!.docs;
                 if (docs.isEmpty) {
-                  return const Center(child: Text('No exams scheduled yet.'));
+                  return Center(child: Text(context.l10n.noExamsScheduledYet));
                 }
 
                 return ListView.separated(
@@ -320,12 +320,12 @@ class _ExamSchedulesPageState extends State<ExamSchedulesPage> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
-                            tooltip: 'Edit',
+                            tooltip: context.l10n.edit,
                             icon: const Icon(Icons.edit_outlined),
                             onPressed: () => _showForm(existing: exam),
                           ),
                           IconButton(
-                            tooltip: 'Delete',
+                            tooltip: context.l10n.delete,
                             icon: const Icon(Icons.delete_outline),
                             onPressed: () => _delete(exam),
                           ),

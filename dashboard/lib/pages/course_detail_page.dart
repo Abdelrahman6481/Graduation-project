@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../dashboard_user.dart';
+import 'package:cic_hub_dashboard/l10n/l10n.dart';
 
 /// One course, read-only: its content (modules + materials) and its
 /// assignments with how many submissions each one has.
@@ -21,10 +22,10 @@ class CourseDetailPage extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text('${course['code'] ?? ''} — ${course['name'] ?? ''}'),
-          bottom: const TabBar(
+          bottom: TabBar(
             tabs: [
-              Tab(text: 'Content', icon: Icon(Icons.folder_open)),
-              Tab(text: 'Assignments', icon: Icon(Icons.assignment_outlined)),
+              Tab(text: context.l10n.content, icon: Icon(Icons.folder_open)),
+              Tab(text: context.l10n.assignments, icon: Icon(Icons.assignment_outlined)),
             ],
           ),
         ),
@@ -72,7 +73,7 @@ class _ContentTab extends StatelessWidget {
         }
         final moduleDocs = moduleSnapshot.data!.docs;
         if (moduleDocs.isEmpty) {
-          return const Center(child: Text('No modules in this course yet.'));
+          return Center(child: Text(context.l10n.noModulesInThisCourseYet));
         }
 
         return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -99,10 +100,10 @@ class _ContentTab extends StatelessWidget {
                         ),
                         children:
                             items.isEmpty
-                                ? const [
+                                ? [
                                   Padding(
                                     padding: EdgeInsets.all(16),
-                                    child: Text('No materials.'),
+                                    child: Text(context.l10n.noMaterials),
                                   ),
                                 ]
                                 : items
@@ -158,8 +159,8 @@ class _AssignmentsTab extends StatelessWidget {
         }
         final docs = snapshot.data!.docs;
         if (docs.isEmpty) {
-          return const Center(
-            child: Text('No assignments in this course yet.'),
+          return Center(
+            child: Text(context.l10n.noAssignmentsInThisCourseYet),
           );
         }
 

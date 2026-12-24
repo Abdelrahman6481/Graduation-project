@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'visa_payment.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class PaymentPage extends StatefulWidget {
   const PaymentPage({super.key});
@@ -34,28 +36,27 @@ class _PaymentPageState extends State<PaymentPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: AppBar(
         elevation: 0,
-        title: const Text(
-          'Course Payment',
+        title: Text(context.l10n.coursePayment,
           style: TextStyle(color: Colors.white),
         ),
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: AppTheme.brandFill(context),
       ),
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: Container(
-              color: Colors.red.shade900,
+              color: Theme.of(context).colorScheme.primary,
               child: Column(
                 children: [
                   const SizedBox(height: 20),
                   _buildTotalAmountHeader(),
                   const SizedBox(height: 30),
                   Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.only(
                         topLeft: Radius.circular(30),
                         topRight: Radius.circular(30),
@@ -104,8 +105,7 @@ class _PaymentPageState extends State<PaymentPage> {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
-          'Total Amount Due',
+        Text(context.l10n.totalAmountDue,
           style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 16),
         ),
       ],
@@ -117,7 +117,7 @@ class _PaymentPageState extends State<PaymentPage> {
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -133,8 +133,7 @@ class _PaymentPageState extends State<PaymentPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Number of Courses',
+              Text(context.l10n.numberOfCourses,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               Container(
@@ -143,13 +142,12 @@ class _PaymentPageState extends State<PaymentPage> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
+                  color: AppTheme.softSurface(context),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
-                  'Max: 8 courses',
+                child: Text(context.l10n.max8Courses,
                   style: TextStyle(
-                    color: Colors.red.shade900,
+                    color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -188,7 +186,7 @@ class _PaymentPageState extends State<PaymentPage> {
           const SizedBox(height: 15),
           Text(
             'EGP ${coursePrice.toStringAsFixed(0)} per course',
-            style: TextStyle(color: Colors.grey[600], fontSize: 14),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
           ),
         ],
       ),
@@ -200,14 +198,14 @@ class _PaymentPageState extends State<PaymentPage> {
     required VoidCallback onPressed,
   }) {
     return Material(
-      color: Colors.red.shade50,
+      color: AppTheme.softSurface(context),
       borderRadius: BorderRadius.circular(15),
       child: InkWell(
         borderRadius: BorderRadius.circular(15),
         onTap: onPressed,
         child: Container(
           padding: const EdgeInsets.all(12),
-          child: Icon(icon, color: Colors.red.shade900, size: 24),
+          child: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 24),
         ),
       ),
     );
@@ -217,7 +215,7 @@ class _PaymentPageState extends State<PaymentPage> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -251,7 +249,7 @@ class _PaymentPageState extends State<PaymentPage> {
           style: TextStyle(
             fontSize: isTotal ? 16 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-            color: isTotal ? Colors.black : Colors.grey[600],
+            color: isTotal ? Colors.black : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         Text(
@@ -259,7 +257,7 @@ class _PaymentPageState extends State<PaymentPage> {
           style: TextStyle(
             fontSize: isTotal ? 16 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-            color: isTotal ? Colors.red.shade900 : Colors.black,
+            color: isTotal ? Theme.of(context).colorScheme.primary : Colors.black,
           ),
         ),
       ],
@@ -270,14 +268,13 @@ class _PaymentPageState extends State<PaymentPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Payment Methods',
+        Text(context.l10n.paymentMethods,
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 15),
         _buildPaymentMethodCard(
           icon: Icons.credit_card,
-          title: 'Credit/Debit Card',
+          title: context.l10n.creditDebitCard,
           subtitle: 'Visa, Mastercard',
           onTap:
               () => Navigator.push(
@@ -294,7 +291,7 @@ class _PaymentPageState extends State<PaymentPage> {
         const SizedBox(height: 10),
         _buildPaymentMethodCard(
           icon: Icons.account_balance,
-          title: 'Cash Payment',
+          title: context.l10n.cashPayment,
           subtitle: 'Pay at university cashier',
           onTap: () => _showCashPaymentInfo(context),
         ),
@@ -324,10 +321,10 @@ class _PaymentPageState extends State<PaymentPage> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
+                  color: AppTheme.softSurface(context),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: Colors.red.shade900),
+                child: Icon(icon, color: Theme.of(context).colorScheme.primary),
               ),
               const SizedBox(width: 15),
               Expanded(
@@ -343,7 +340,7 @@ class _PaymentPageState extends State<PaymentPage> {
                     ),
                     Text(
                       subtitle,
-                      style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
                     ),
                   ],
                 ),
@@ -361,24 +358,24 @@ class _PaymentPageState extends State<PaymentPage> {
       context: context,
       builder:
           (context) => AlertDialog(
-            title: const Text('Cash Payment Instructions'),
+            title: Text(context.l10n.cashPaymentInstructions),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ListTile(
-                  leading: Icon(Icons.location_on, color: Colors.red.shade900),
-                  title: const Text('Visit the Cashier Office'),
-                  subtitle: const Text('Located in Building A, Ground Floor'),
+                  leading: Icon(Icons.location_on, color: Theme.of(context).colorScheme.primary),
+                  title: Text(context.l10n.visitTheCashierOffice),
+                  subtitle: Text(context.l10n.locatedInBuildingAGroundFloor),
                 ),
                 ListTile(
-                  leading: Icon(Icons.access_time, color: Colors.red.shade900),
-                  title: const Text('Working Hours'),
+                  leading: Icon(Icons.access_time, color: Theme.of(context).colorScheme.primary),
+                  title: Text(context.l10n.workingHours),
                   subtitle: const Text('Sunday to Thursday\n9:00 AM - 3:00 PM'),
                 ),
                 ListTile(
-                  leading: Icon(Icons.payment, color: Colors.red.shade900),
-                  title: const Text('Amount Due'),
+                  leading: Icon(Icons.payment, color: Theme.of(context).colorScheme.primary),
+                  title: Text(context.l10n.amountDue),
                   subtitle: Text('EGP ${totalAmount.toStringAsFixed(0)}'),
                 ),
               ],
@@ -386,7 +383,7 @@ class _PaymentPageState extends State<PaymentPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Close'),
+                child: Text(context.l10n.close),
               ),
             ],
           ),

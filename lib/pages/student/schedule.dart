@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/student_directory.dart';
+import 'package:cic_hub/l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 
 class SchedulePage extends StatefulWidget {
   final Map<String, dynamic>? userData;
@@ -201,7 +203,7 @@ class _SchedulePageState extends State<SchedulePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       body: SafeArea(
         child: Column(
           children: [
@@ -211,7 +213,7 @@ class _SchedulePageState extends State<SchedulePage>
                 ? Expanded(
                   child: Center(
                     child: CircularProgressIndicator(
-                      color: Colors.red.shade900,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 )
@@ -223,7 +225,7 @@ class _SchedulePageState extends State<SchedulePage>
         onPressed: () {
           // Add new schedule logic
         },
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: AppTheme.brandFill(context),
         child: const Icon(Icons.add, color: Colors.white),
       ),
     );
@@ -248,22 +250,21 @@ class _SchedulePageState extends State<SchedulePage>
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'My Schedule',
+              Text(context.l10n.mySchedule,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.grey[800],
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               Text(
                 DateFormat('EEEE, MMMM d').format(selectedDate),
-                style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
               ),
             ],
           ),
           CircleAvatar(
-            backgroundColor: Colors.red.shade900,
+            backgroundColor: AppTheme.brandFill(context),
             child: const Icon(Icons.calendar_today, color: Colors.white),
           ),
         ],
@@ -309,18 +310,18 @@ class _SchedulePageState extends State<SchedulePage>
               margin: const EdgeInsets.symmetric(horizontal: 6),
               width: 60,
               decoration: BoxDecoration(
-                color: isSelected ? Colors.red.shade900 : Colors.white,
+                color: isSelected ? Theme.of(context).colorScheme.primary : Colors.white,
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(
                   color:
-                      isSelected ? Colors.red.shade900 : Colors.grey.shade300,
+                      isSelected ? Theme.of(context).colorScheme.primary : Colors.grey.shade300,
                   width: 1,
                 ),
                 boxShadow:
                     isSelected
                         ? [
                           BoxShadow(
-                            color: Colors.red.shade900.withOpacity(0.3),
+                            color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -377,7 +378,7 @@ class _SchedulePageState extends State<SchedulePage>
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -486,11 +487,11 @@ class _SchedulePageState extends State<SchedulePage>
                     children: [
                       CircleAvatar(
                         radius: 12,
-                        backgroundColor: Colors.grey[100],
+                        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                         child: Icon(
                           Icons.person,
                           size: 16,
-                          color: Colors.grey[600],
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -498,7 +499,7 @@ class _SchedulePageState extends State<SchedulePage>
                         child: Text(
                           schedule['professor'],
                           style: TextStyle(
-                            color: Colors.grey[600],
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             fontSize: 14,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -519,14 +520,14 @@ class _SchedulePageState extends State<SchedulePage>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(15),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: Colors.grey[600]),
+          Icon(icon, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(width: 8),
-          Text(text, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+          Text(text, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14)),
         ],
       ),
     );
@@ -539,18 +540,16 @@ class _SchedulePageState extends State<SchedulePage>
         children: [
           Icon(Icons.event_busy, size: 100, color: Colors.grey[300]),
           const SizedBox(height: 20),
-          Text(
-            'No Classes Today',
+          Text(context.l10n.noClassesToday,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Colors.grey[800],
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 10),
-          Text(
-            'Enjoy your free time!',
-            style: TextStyle(color: Colors.grey[600], fontSize: 16),
+          Text(context.l10n.enjoyYourFreeTime,
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 16),
           ),
         ],
       ),
