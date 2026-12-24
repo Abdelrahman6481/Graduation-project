@@ -13,7 +13,7 @@ English. Nothing here is deployed and nothing was merged.
 
 - `l10n.yaml` + `lib/l10n/app_en.arb` + `lib/l10n/app_ar.arb` generate
   `AppLocalizations` through `flutter gen-l10n` (`generate: true` in `pubspec.yaml`).
-- 451 strings, the same keys in both files. Arabic is written the way Egyptian
+- 459 strings, the same keys in both files. Arabic is written the way Egyptian
   students, doctors and admins speak: «المواد» للمقررات، «الترم» للفصل الدراسي،
   «الساعات المعتمدة» للكريدت، «الحضور» و«الغياب»، «البريد الإلكتروني» و«كلمة المرور».
 - Every screen reads text through one extension: `context.l10n.save`
@@ -53,7 +53,8 @@ English. Nothing here is deployed and nothing was merged.
 - Hardcoded colours were replaced with theme colours in 31 files:
   `Colors.white` surfaces → `scaffoldBackgroundColor` / `surface`,
   `Colors.grey[600]`/`[800]`/`black87` text → `onSurfaceVariant` / `onSurface`,
-  `Colors.red.shade900` accents → `colorScheme.primary`.
+  `Colors.red.shade900` accents → `colorScheme.primary`, and 21 white card and
+  container surfaces → `colorScheme.surface`.
 - Filled brand surfaces (buttons, headers, the admin app bar) use
   `AppTheme.brandFill(context)`: deep red in **both** themes, because white text
   sits on them and a light red would swallow it. Pink notice boxes use

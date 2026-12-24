@@ -130,7 +130,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: Colors.grey.shade400),
                       ),
@@ -167,7 +167,7 @@ class _SupportTicketFormState extends State<SupportTicketForm> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: Colors.grey.shade400),
                       ),

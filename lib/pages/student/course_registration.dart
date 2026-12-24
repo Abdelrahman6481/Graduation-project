@@ -136,7 +136,7 @@ class _CourseRegistrationState extends State<CourseRegistration> {
                   child: Container(
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     constraints: const BoxConstraints(
