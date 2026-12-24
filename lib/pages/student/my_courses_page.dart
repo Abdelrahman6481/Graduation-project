@@ -35,19 +35,27 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
         await _firestore
             .collection('courseRegistrations')
             .where('studentUid', isEqualTo: user.uid)
-            .where('status', isEqualTo: 'active')
             .get();
 
     final Set<String> seen = {};
     final List<Map<String, dynamic>> courses = [];
 
     for (final doc in registrations.docs) {
-      final String courseId = (doc.data()['courseId'] ?? '').toString();
+      final data = doc.data();
+      final String status = (data['status'] ?? '').toString();
+      // Approved courses open; ones still waiting for the administration are
+      // listed so the student can see the request did not disappear.
+      if (status != 'active' && status != 'pending') continue;
+      final String courseId = (data['courseId'] ?? '').toString();
       if (courseId.isEmpty || !seen.add(courseId)) continue;
 
       final course = await _firestore.collection('courses').doc(courseId).get();
       if (!course.exists) continue;
-      courses.add({'id': courseId, ...?course.data()});
+      courses.add({
+        'id': courseId,
+        ...?course.data(),
+        'pending': status == 'pending',
+      });
     }
 
     courses.sort(
@@ -84,7 +92,8 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                 padding: EdgeInsets.all(24),
                 child: Text(
                   'You are not registered in any course yet. '
-                  'Register for a course first, then come back here.',
+                  'Register for a course first, then come back here. A course '
+                  'you asked for shows here while it waits for approval.',
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -102,29 +111,40 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
               separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final course = courses[index];
+                final bool pending = course['pending'] == true;
                 return Card(
                   child: ListTile(
-                    leading: const Icon(Icons.menu_book_outlined),
+                    leading: Icon(
+                      pending
+                          ? Icons.hourglass_empty
+                          : Icons.menu_book_outlined,
+                    ),
                     title: Text(
                       '${course['code'] ?? ''} - ${course['name'] ?? 'Course'}',
                     ),
                     subtitle: Text(
-                      [
-                        course['instructor'] ?? '',
-                        course['credits'] == null
-                            ? ''
-                            : '${course['credits']} credits',
-                      ].where((part) => part.toString().isNotEmpty).join(' · '),
+                      pending
+                          ? 'Pending approval by the administration'
+                          : [
+                              course['instructor'] ?? '',
+                              course['credits'] == null
+                                  ? ''
+                                  : '${course['credits']} credits',
+                            ].where((part) => part.toString().isNotEmpty).join(' · '),
                     ),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing:
+                        pending ? null : const Icon(Icons.chevron_right),
                     onTap:
-                        () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder:
-                                (context) => CourseMaterialsPage(course: course),
-                          ),
-                        ),
+                        pending
+                            ? null
+                            : () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) =>
+                                          CourseMaterialsPage(course: course),
+                                ),
+                              ),
                   ),
                 );
               },

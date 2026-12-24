@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/firestore_models.dart';
+import 'course_membership.dart';
 import 'student_directory.dart';
 import 'package:flutter/foundation.dart';
 
@@ -237,10 +238,27 @@ class FirestoreService {
   Future<void> registerStudentForCourse(CourseRegistration registration) async {
     try {
       final docId = _validateAndConvertId(registration.id);
-      await _firestore
-          .collection('courseRegistrations')
-          .doc(docId)
-          .set(registration.toMap());
+      final batch = _firestore.batch();
+      batch.set(
+        _firestore.collection('courseRegistrations').doc(docId),
+        registration.toMap(),
+      );
+      // Membership is what the rules check before a student may read the
+      // course's modules, materials and assignments, so it is written with the
+      // registration and never on its own.
+      final String? uid = await StudentDirectory.uidFor(registration.studentId);
+      if (uid != null) {
+        batch.set(
+          CourseMembership.reference(registration.courseId.toString(), uid),
+          CourseMembership.document(
+            courseId: registration.courseId.toString(),
+            uid: uid,
+            studentId: registration.studentId,
+            status: registration.status,
+          ),
+        );
+      }
+      await batch.commit();
     } catch (e) {
       print('Error registering student for course: $e');
       rethrow;
@@ -1199,7 +1217,16 @@ class FirestoreService {
     try {
       // Use studentId as the document ID for easy lookup
       final docId = _validateAndConvertId(payment.studentId);
-      await _firestore.collection('payments').doc(docId).set(payment.toMap());
+      final Map<String, dynamic> data = payment.toMap();
+      // The rules let a student update their own payment only when the document
+      // carries their uid, so a payment record created after the phase 2
+      // backfill has to be written with it. Without this the student's "mark as
+      // paid" write is denied.
+      final String? studentUid = await StudentDirectory.uidFor(payment.studentId);
+      if (studentUid != null) {
+        data['studentUid'] = studentUid;
+      }
+      await _firestore.collection('payments').doc(docId).set(data);
     } catch (e) {
       print('Error creating payment record: $e');
       rethrow;

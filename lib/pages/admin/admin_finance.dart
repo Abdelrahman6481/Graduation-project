@@ -121,12 +121,16 @@ class _AdminFinancePageState extends State<AdminFinancePage> {
   Future<void> _updatePaymentStatus(int studentId, String currentStatus) async {
     try {
       final newStatus = currentStatus == 'paid' ? 'unpaid' : 'paid';
+      final existing = _payments.firstWhere(
+        (p) => p['studentId'] == studentId,
+        orElse: () => {'amountDue': 0.0, 'amountPaid': 0.0},
+      );
+      // Confirming a payment keeps the amount the student says they paid; only
+      // an unpaid record falls back to the amount due.
+      final double claimed = (existing['amountPaid'] as num?)?.toDouble() ?? 0.0;
       final amountPaid =
           newStatus == 'paid'
-              ? _payments.firstWhere(
-                (p) => p['studentId'] == studentId,
-                orElse: () => {'amountDue': 0.0},
-              )['amountDue']
+              ? (claimed > 0 ? claimed : (existing['amountDue'] as num).toDouble())
               : 0.0;
 
       await _firestoreService.updatePaymentStatus(
@@ -268,15 +272,23 @@ class _AdminFinancePageState extends State<AdminFinancePage> {
                           color:
                               status == 'paid'
                                   ? Colors.green[100]
+                                  : status == 'pending'
+                                  ? Colors.orange[100]
                                   : Colors.red[100],
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          status == 'paid' ? 'Paid' : 'Unpaid',
+                          status == 'paid'
+                              ? 'Paid'
+                              : status == 'pending'
+                              ? 'Waiting'
+                              : 'Unpaid',
                           style: TextStyle(
                             color:
                                 status == 'paid'
                                     ? Colors.green[800]
+                                    : status == 'pending'
+                                    ? Colors.orange[900]
                                     : Colors.red[800],
                             fontWeight: FontWeight.bold,
                           ),
@@ -298,7 +310,11 @@ class _AdminFinancePageState extends State<AdminFinancePage> {
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                         ),
                         child: Text(
-                          status == 'paid' ? 'Mark Unpaid' : 'Mark Paid',
+                          status == 'paid'
+                              ? 'Mark Unpaid'
+                              : status == 'pending'
+                              ? 'Confirm payment'
+                              : 'Mark Paid',
                           style: const TextStyle(fontSize: 12),
                         ),
                       ),

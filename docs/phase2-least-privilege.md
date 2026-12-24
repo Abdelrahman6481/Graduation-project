@@ -1,3 +1,53 @@
+## Course membership and the approval flow (same day)
+
+Published course content used to be readable by any signed-in user, because a
+rule cannot follow the `courseRegistrations` query that decides enrolment. It
+now checks a document instead:
+
+```
+courseMembers/{courseId}/students/{uid}
+  uid, courseId, studentId, status, addedAt, addedBy
+```
+
+The whole flow, with no Cloud Functions and no billing:
+
+| Step | Who | What is written |
+| --- | --- | --- |
+| Pay the fees | student | `payments/{studentId}`: `status: pending`, `amountPaid` as claimed |
+| Confirm the payment | admin, Finance tab, "Confirm payment" | `status: paid` |
+| Register for a course | student, after the payment is confirmed | `courseRegistrations/...`: `status: pending` |
+| Approve the registration | admin, Registrations tab, "Approve" | `status: active` **and** the membership document, in one batch |
+| Read the course content | student | allowed only while the membership document exists |
+
+* `firestore.rules` gives a course's `modules`, `materials` and `assignments` to
+  staff, or to a student whose membership document exists, and still requires
+  `published == true` for students.
+* A student cannot write a membership and cannot set a registration `active` or a
+  payment `paid`. Rules enforce that, not just the screens.
+* `lib/services/course_membership.dart` owns the document shape. The admin
+  registrations screen (`admin_registrations.dart`) and the admin enrol dialog
+  (`admin_home.dart`) are the only writers.
+* `node tool/migrate_to_firebase_auth.js memberships --apply` writes the
+  membership for every registration that already exists, reading both
+  `courseRegistrations` and the legacy `registrations` collection. Dry run by
+  default. Run it before the new rules go live, in the same step as `backfill`.
+
+Prerequisites and the GPA course limit are still checked in the student's app
+before it writes a `pending` registration. A crafted request can skip those
+checks, but the registration then waits for a person to approve it, so the
+approval is the real gate.
+
+### Cloud Storage
+
+Course materials are links now: a Drive link or any other URL, stored on the
+material document and gated by Firestore membership. `storage.rules` makes the
+bucket staff-only, because Storage rules cannot read Firestore and therefore
+cannot check membership; anything served from there would be downloadable by any
+signed-in user who knows the path.
+
+Consequence to keep in mind: a material document that still points at a file in
+the bucket stops working for students. Re-add it as a Drive link.
+
 # Phase 2 - least privilege for student records
 
 > **بالعربي:** كل حاجة بتخص الطالب بقى ليها حقل `studentUid` والقواعد بتتأكد منه، فمبقاش أي
@@ -37,10 +87,18 @@ rules to `resource.data.studentUid == request.auth.uid`.
 Steps 1 and 2 are safe at any time. Steps 3 and 4 are not: until the backfill has
 run, a student's own documents carry no `studentUid` and the new rules hide them.
 
-## Still open after this phase
+## Still open
 
-- `students` is still readable by staff as a whole collection, which is intended
-  for the admin screens, but worth revisiting if a student-facing directory ever
-  appears.
-- The AI chat call needs App Check registration (see `docs/firebase-ai-logic.md`);
-  unrelated to these rules, but it lands in the same release.
+1. **Prerequisites and the GPA limit are enforced by approval, not by code.** The
+   admin sees only the student id and course id on a pending request; showing the
+   student's GPA and completed courses there would make approving a one-second
+   decision. Small follow-up, no billing.
+2. **Payments are confirmed by a person.** That is the no-cost answer and it is
+   deliberate: nothing checks that the money actually arrived. A real provider
+   (or a Cloud Function) would replace the confirmation step.
+3. **Course files:** any material that still points into the bucket needs
+   re-adding as a link.
+
+Rules cannot be exercised from a checkout; deploy them with
+`firebase deploy --only firestore:rules` and `firebase deploy --only storage`
+after the backfill and the new app build, per the order above.

@@ -421,7 +421,9 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
             .collection('payments')
             .doc(studentId)
             .update({
-              'status': 'paid',
+              // A claim, not a confirmation: the administration sets it to
+              // paid after checking the transfer.
+              'status': 'pending',
               'amountPaid': widget.amount,
               'lastUpdated': FieldValue.serverTimestamp(),
             });
@@ -482,7 +484,7 @@ class _VisaPaymentPageState extends State<VisaPaymentPage> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Your payment of EGP ${widget.amount.toStringAsFixed(0)} has been processed successfully.',
+                  'Your payment of EGP ${widget.amount.toStringAsFixed(0)} has been recorded and is waiting for the administration to confirm it.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.grey[600], fontSize: 14),
                 ),
