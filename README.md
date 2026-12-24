@@ -170,11 +170,31 @@ dashboard/                          # Flutter web dashboard (separate app)
 ## Installation and Setup
 
 ### Prerequisites
-- Flutter 3.47 or newer (Dart 3.12+)
+- Flutter 3.50.4 or newer (Dart 3.14+)
+- JDK 17 or newer for the Android build
 - A Firebase project with Firestore, Authentication, App Check and AI Logic
   enabled
 - The Firebase CLI (`npm i -g firebase-tools`) for deploying rules and indexes
 - Node.js, only if you need the scripts in `tool/`
+
+### Android toolchain
+
+`android/` is already on the versions Flutter 3.50 requires, so a plain
+`flutter run` works with no manual edits:
+
+| Component | Version | Where |
+| --- | --- | --- |
+| Gradle | 9.5.0 | `android/gradle/wrapper/gradle-wrapper.properties` |
+| Android Gradle Plugin | 9.3.1 | `android/settings.gradle.kts` |
+| Kotlin Gradle Plugin | 2.4.20 | `android/settings.gradle.kts` |
+| Java source/target | 17 | `android/app/build.gradle.kts` |
+| NDK | `flutter.ndkVersion` (28.2.13676358 on Flutter 3.50) | `android/app/build.gradle.kts` |
+
+AGP 9 enables its new DSL and built-in Kotlin by default, but the Firebase
+Flutter plugins this app depends on are not migrated to built-in Kotlin yet, so
+`android/gradle.properties` keeps the Flutter 3.50 template flags
+`android.newDsl=false` and `android.builtInKotlin=false`. Removing them without
+migrating every plugin will break the build.
 
 ### Setup Steps
 1. Clone the repository and run `flutter pub get`.
