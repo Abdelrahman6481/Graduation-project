@@ -1199,7 +1199,16 @@ class FirestoreService {
     try {
       // Use studentId as the document ID for easy lookup
       final docId = _validateAndConvertId(payment.studentId);
-      await _firestore.collection('payments').doc(docId).set(payment.toMap());
+      final Map<String, dynamic> data = payment.toMap();
+      // The rules let a student update their own payment only when the document
+      // carries their uid, so a payment record created after the phase 2
+      // backfill has to be written with it. Without this the student's "mark as
+      // paid" write is denied.
+      final String? studentUid = await StudentDirectory.uidFor(payment.studentId);
+      if (studentUid != null) {
+        data['studentUid'] = studentUid;
+      }
+      await _firestore.collection('payments').doc(docId).set(data);
     } catch (e) {
       print('Error creating payment record: $e');
       rethrow;

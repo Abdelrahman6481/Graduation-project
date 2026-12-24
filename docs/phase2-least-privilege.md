@@ -44,3 +44,40 @@ run, a student's own documents carry no `studentUid` and the new rules hide them
   appears.
 - The AI chat call needs App Check registration (see `docs/firebase-ai-logic.md`);
   unrelated to these rules, but it lands in the same release.
+
+## Follow-up - rules tightened (24 Dec 2026)
+
+A second review of `firestore.rules` found places where phase 2 checked *who*
+owned a document but not *what* the owner could change. Fixed in the rules:
+
+| Collection | Was allowed | Now |
+| --- | --- | --- |
+| `supportTickets/{id}/responses` | read and create by any signed-in user, on any ticket | read by staff or the student who opened the ticket; a student's reply must carry `isAdmin: false` |
+| `supportTickets/{id}` | any field changed by the owner | the owner may only change `hasNewResponse` / `updatedAt`; a new ticket must carry the creator's own uid |
+| `submissions` | the owner could rewrite any field, including `score`, `feedback`, `gradedBy` | the owner may change `text`, `fileUrl`, `submittedAt` and only while the submission is not graded; a new submission must be `status: submitted` with no grade fields |
+| `payments` | the owner could write any `status` and any `amountPaid` | the owner may only set `status: paid` with a non-negative `amountPaid` |
+| `courseRegistrations` | the owner could create a document with any status | the owner's new registration must be `status: active`, so a student cannot fabricate a `completed` course that satisfies a prerequisite check |
+| `registrations` (legacy) | read by any signed-in user | staff only - it carries the grade map and nothing reads it any more |
+
+`createPayment` now writes `studentUid` on new payment records (looked up in
+`studentUids`), because without it the student's own "mark as paid" update is
+denied.
+
+Three things the rules still cannot fix, and what each needs:
+
+1. **A student can still declare their own payment paid.** The payment screen is
+   a simulation. Rules can restrict the fields but cannot verify that money
+   arrived. Needs either a real payment provider or a Cloud Function, or a
+   `pending` status confirmed by an admin.
+2. **Registration checks (prerequisites, GPA course limit, payment status) live
+   in the app.** They are queries, and rules cannot evaluate queries. Verifying
+   them needs a Cloud Function (`courseRegistrations` created through a callable
+   that runs the checks).
+3. **Published course content is readable by any signed-in user**, not only by
+   students enrolled in that course. Proving enrolment needs a per-course
+   membership document (`courses/{id}/enrolled/{uid}` or an `enrolledUids`
+   array) kept in sync by a Cloud Function. Open product decision.
+
+Rules cannot be exercised from a checkout; deploy them with
+`firebase deploy --only firestore:rules` after the backfill and the new app
+build, per the order above.

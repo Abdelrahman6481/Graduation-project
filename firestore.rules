@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// CIC Hub - Firestore security rules (phase 1)
+// CIC Hub - Firestore security rules (phase 1 + phase 2)
 //
 // Model
 // -----
@@ -12,12 +12,25 @@ rules_version = '2';
 //
 // Nobody can read or write Firestore without signing in with Firebase Auth.
 //
-// Known limitation (planned for phase 2): the student-owned collections
-// (attendance, payments, studentResults, courseRegistrations, submissions,
-// supportTickets) are readable by any signed-in user, because the app queries
-// them with `where('studentId', ==, <numeric id>)` and rules cannot prove that
-// filter matches the caller. Phase 2 adds a `studentUid` field and switches
-// those queries over, which lets each rule check the caller directly.
+// Student-owned documents carry a `studentUid` field holding the owner's Auth
+// uid, and every rule below checks it directly. tool/migrate_to_firebase_auth.js
+// backfill adds it to documents that predate phase 2 - until that has run, a
+// student cannot see their own older records. See docs/phase2-least-privilege.md
+// for the release order (backfill, indexes, app build, then these rules).
+//
+// Still open, and deliberately not faked here:
+//   * Published course content (modules, materials, assignments) is readable by
+//     any signed-in user, not only by students enrolled in that course. Rules
+//     cannot run the query that would prove enrolment; the fix is an
+//     enrolledUids array or a members subcollection kept in sync by a Cloud
+//     Function. Open product decision.
+//   * courseRegistrations is created by the student's own app after it checks
+//     prerequisites, the GPA course limit and the payment status. Those checks
+//     live in the client, so a crafted request can skip them. Verifying them
+//     needs a Cloud Function (they are queries, which rules cannot evaluate).
+//   * A student's payment update is a self-declared "I paid". The rules keep it
+//     to the three payment fields, but only a server-side payment or an admin
+//     confirmation can make it trustworthy.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -46,6 +59,14 @@ service cloud.firestore {
     function isInstructor() { return role() == 'instructor'; }
     function isStudent() { return role() == 'student'; }
     function isStaff() { return isAdmin() || isInstructor(); }
+
+    // The student who opened a support ticket. Reads the ticket document, so it
+    // costs one of the ten document accesses a single request is allowed.
+    function ownsTicket(ticketId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/supportTickets/$(ticketId)).data.studentUid
+          == request.auth.uid;
+    }
 
     // --- Users ------------------------------------------------------------
     // A user reads their own role document. Only an admin writes one.
@@ -90,7 +111,8 @@ service cloud.firestore {
       allow write: if isAdmin();
 
       // Course content. Students see only what has been published; staff see
-      // and edit everything.
+      // and edit everything. Enrolment is not checked here - see the note at
+      // the top of this file.
       match /modules/{moduleId} {
         allow read: if isStaff() ||
           (isSignedIn() && resource.data.published == true);
@@ -118,13 +140,22 @@ service cloud.firestore {
     match /courseRegistrations/{registrationId} {
       allow read: if isStaff() ||
         (isStudent() && resource.data.studentUid == request.auth.uid);
+      // A student registers for their own courses and the document starts as
+      // `active`. Prerequisites and the GPA course limit are checked in the
+      // app, not here (see the note at the top of this file), but the status is
+      // pinned so a student cannot write a `completed` registration for a
+      // course they never took and satisfy the prerequisite check that way.
       allow create: if isStaff() ||
-        (isStudent() && request.resource.data.studentUid == request.auth.uid);
+        (isStudent() && request.resource.data.studentUid == request.auth.uid &&
+         request.resource.data.status == 'active');
       allow update, delete: if isStaff();
     }
 
+    // Legacy: written by the admin enrol dialog in admin_home.dart, which also
+    // stores the grade map. Nothing in the app or the dashboard reads it any
+    // more, so only staff may read it.
     match /registrations/{registrationId} {
-      allow read: if isSignedIn();
+      allow read: if isStaff();
       allow write: if isStaff();
     }
 
@@ -151,10 +182,27 @@ service cloud.firestore {
     match /submissions/{submissionId} {
       allow read: if isStaff() ||
         (isStudent() && resource.data.studentUid == request.auth.uid);
+      // A student may only open a submission with the shape the app writes:
+      // their own uid, status submitted, no score or feedback. Otherwise a
+      // crafted request could create a submission that is already graded.
       allow create: if isStaff() ||
-        (isStudent() && request.resource.data.studentUid == request.auth.uid);
+        (isStudent() && request.resource.data.studentUid == request.auth.uid &&
+         request.resource.data.status == 'submitted' &&
+         request.resource.data.keys().hasOnly(
+           ['assignmentId', 'courseId', 'studentId', 'studentUid', 'text',
+            'fileUrl', 'submittedAt', 'status']));
+      // A student may rewrite the answer they submitted (text, file, resubmit
+      // time) and nothing else: not the score, the feedback, the grader or the
+      // status, and not after the submission has been graded. Without this a
+      // student could set their own grade or clear a low one.
       allow update: if isStaff() ||
-        (isStudent() && resource.data.studentUid == request.auth.uid);
+        (isStudent() && resource.data.studentUid == request.auth.uid &&
+         resource.data.get('status', '') != 'graded' &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['text', 'fileUrl', 'submittedAt', 'status']) &&
+         request.resource.data.status == 'submitted' &&
+         request.resource.data.studentUid == resource.data.studentUid &&
+         request.resource.data.assignmentId == resource.data.assignmentId);
       allow delete: if isStaff();
     }
 
@@ -177,11 +225,21 @@ service cloud.firestore {
       allow read: if isStaff() ||
         (isStudent() && resource.data.studentUid == request.auth.uid);
       allow create, delete: if isAdmin();
-      // A student may only mark their own payment as paid.
+      // A student may only mark their own payment as paid, and only touch the
+      // three fields the payment screen writes. The amount is whatever the app
+      // charged for the courses they picked, so it is not compared with
+      // amountDue here (the admin finance screen sets amountDue to a flat 5000
+      // and a student paying for several courses legitimately pays more). A
+      // student who calls this directly can still declare themselves paid -
+      // that needs a server-side payment or an admin confirmation, see the note
+      // at the top of this file.
       allow update: if isAdmin() ||
         (isStudent() && resource.data.studentUid == request.auth.uid &&
          request.resource.data.diff(resource.data).affectedKeys()
-           .hasOnly(['status', 'amountPaid', 'lastUpdated']));
+           .hasOnly(['status', 'amountPaid', 'lastUpdated']) &&
+         request.resource.data.status == 'paid' &&
+         request.resource.data.amountPaid is number &&
+         request.resource.data.amountPaid >= 0);
     }
 
     // --- Announcements and exams ------------------------------------------
@@ -196,17 +254,25 @@ service cloud.firestore {
     }
 
     // --- Support tickets --------------------------------------------------
+    // A ticket and its replies are readable by staff and by the student who
+    // opened it. A student's reply cannot claim to be from staff.
     match /supportTickets/{ticketId} {
       allow read: if isStaff() ||
         (isStudent() && resource.data.studentUid == request.auth.uid);
-      allow create: if isSignedIn();
+      allow create: if isStaff() ||
+        (isSignedIn() && request.resource.data.studentUid == request.auth.uid);
+      // The app never lets a student edit a ticket; the only field worth
+      // allowing is the "new reply" flag if a student screen ever clears it.
       allow update: if isStaff() ||
-        (isStudent() && resource.data.studentUid == request.auth.uid);
+        (isStudent() && resource.data.studentUid == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['hasNewResponse', 'updatedAt']));
       allow delete: if isStaff();
 
       match /responses/{responseId} {
-        allow read: if isSignedIn();
-        allow create: if isSignedIn();
+        allow read: if isStaff() || ownsTicket(ticketId);
+        allow create: if isStaff() ||
+          (ownsTicket(ticketId) && request.resource.data.isAdmin == false);
         allow update, delete: if isStaff();
       }
     }
